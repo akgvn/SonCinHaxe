@@ -1,0 +1,1 @@
+on exitFrame me  sprite(3).locV = sprite(3).locV - 3  if (sprite(3).member.height + sprite(3).locV) < 0 then    sprite(3).locV = 620  end if  go(the frame)end

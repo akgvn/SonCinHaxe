@@ -1,0 +1,1 @@
+on mouseEnter me  go("am6")end

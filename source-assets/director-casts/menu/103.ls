@@ -1,0 +1,1 @@
+on exitFrame me  if findCD() = 0 then    alert("Lütfen Soncin CD'sini takýn ve oyunu tekrar çalýþtýrýn.")    stopmoviexx()    quit()  end ifend

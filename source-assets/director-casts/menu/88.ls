@@ -1,0 +1,1 @@
+on mouseEnter  sendSprite(71, #openhelp, "oh-baslat")end

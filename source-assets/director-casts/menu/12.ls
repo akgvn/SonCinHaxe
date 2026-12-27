@@ -1,0 +1,1 @@
+on exitFrame me  global players, curPlayer, tolevel  if (checkHis() = 1) and (players[curPlayer][3] = 8) then    go("entername")  else    if tolevel = 3 then      go("mujde")    else      go("bas")    end if  end ifend

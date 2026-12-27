@@ -1,0 +1,1 @@
+on mouseUp me  updateHis()  go("bas")end

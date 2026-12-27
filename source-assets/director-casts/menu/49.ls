@@ -1,0 +1,1 @@
+on mouseUp me  go("am1")end

@@ -1,0 +1,1 @@
+on exitFrame me  refreshPlayers()  sprite(19).visible = 1end

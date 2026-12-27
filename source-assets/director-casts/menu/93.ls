@@ -1,0 +1,1 @@
+on mouseUp me  go("am1")endon mouseEnter me  sprite(me.spriteNum).memberNum = sprite(me.spriteNum).memberNum + 1endon mouseLeave me  sprite(me.spriteNum).memberNum = sprite(me.spriteNum).memberNum - 1end

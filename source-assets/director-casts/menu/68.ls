@@ -1,0 +1,1 @@
+on mouseUp me  global curPlayer  curPlayer = 4  refreshPlayers()  if the doubleClick then    member("pl4n").text = EMPTY    member("pl4n").editable = 1  end ifend

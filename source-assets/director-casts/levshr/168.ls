@@ -1,0 +1,1 @@
+on exitFrame me  global levelBabaSirasi, currentBaba  sprite(19).visible = 0  sprite(21).locH = sprite(20).locH  sprite(21).locV = sprite(20).locV  sprite(21).visible = 1  sprite(20).visible = 0  repeat with i = 1 to 20    sprite(21).locV = sprite(21).locV + 30    updateStage()    delaytt(1)  end repeatend

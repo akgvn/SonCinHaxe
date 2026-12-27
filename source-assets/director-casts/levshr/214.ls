@@ -1,0 +1,1 @@
+on exitFrame me  global kahkahaIsOn  if kahkahaIsOn = 0 then    go(marker(1))  end ifend

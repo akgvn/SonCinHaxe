@@ -1,0 +1,1 @@
+on exitFrame me  global isSodaActive, sodaSonKactaGecti, currentBaba, isKalkanEnable  sescal(0)  isSodaActive = 0  isKalkanEnable = 0  sprite(111).visible = 0  sodaSonKactaGecti = currentBabaend

@@ -1,0 +1,1 @@
+on exitFrame me  sound playFile 4, "18.wav"end

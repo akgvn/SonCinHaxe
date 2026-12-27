@@ -1,0 +1,1 @@
+on mouseUp  global curPlayer, players, tolevel, canlar, uzcay  p = players[curPlayer][3]  tolevel = p  uzcay = players[curPlayer][11]  canlar = players[curPlayer][10]  go(1, "lev" & string(p))end

@@ -1,0 +1,1 @@
+property mem, kioon new me  global kahkahaIsOn  me.mem = sprite(me.spriteNum).member.number  me.kio = 1  kahkahaIsOn = me.kioendon mouseUp me  global kahkahaIsOn  if me.kio = 1 then    me.kio = 0    kahkahaIsOn = 0    sprite(me.spriteNum).memberNum = me.mem + 1  else    me.kio = 1    kahkahaIsOn = 1    sprite(me.spriteNum).memberNum = me.mem  end ifend

@@ -1,0 +1,1 @@
+on mouseUp  refreshPlayers()  savePlayers()  go("am1")end

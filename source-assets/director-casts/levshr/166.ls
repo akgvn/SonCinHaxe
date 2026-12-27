@@ -1,0 +1,1 @@
+on exitFrame me  if sprite(71).movieRate = 1 then    go(the frame)  end ifend

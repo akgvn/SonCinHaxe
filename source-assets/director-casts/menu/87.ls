@@ -1,0 +1,1 @@
+on new meendon openhelp me, gelen  global helpisopen  return   put gelen  if helpisopen = 1 then    sprite(71).memberNum = member(gelen).memberNum    sprite(71).visible = 1  end ifend

@@ -1,0 +1,1 @@
+on exitFrame me  global players, curPlayer  member("entname").text = players[curPlayer][1]  t = 0  t = t + players[curPlayer][2] + players[curPlayer][4] + players[curPlayer][5] + players[curPlayer][6]  t = t + players[curPlayer][7] + players[curPlayer][8] + players[curPlayer][9]  member("hissonpuan").text = string(t)end

@@ -1,0 +1,1 @@
+on exitFrame me  repeat with i = 1 to 70    sprite(i).visible = 1  end repeat  sprite(71).visible = 0end

@@ -1,0 +1,1 @@
+on mouseUp me  go("kam6a")end

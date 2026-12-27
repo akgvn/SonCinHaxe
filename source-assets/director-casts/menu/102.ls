@@ -1,0 +1,1 @@
+on exitFrame me  if sprite(1).playing then    go(the frame)  end ifend

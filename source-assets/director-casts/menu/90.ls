@@ -1,0 +1,1 @@
+on mouseEnter me  sprite(me.spriteNum + 1).visible = 1endon mouseLeave me  sprite(me.spriteNum + 1).visible = 0endon new me  sprite(me.spriteNum + 1).visible = 0end

@@ -1,0 +1,1 @@
+on mouseUp me  sound stop 4  go("jen")end

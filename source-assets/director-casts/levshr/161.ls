@@ -1,0 +1,1 @@
+on exitFrame me  go("suc", "menu")end

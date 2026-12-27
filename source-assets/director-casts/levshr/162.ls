@@ -1,0 +1,1 @@
+on exitFrame me  global ispause  if ispause = 0 then    ziplat()    bonusSc()    nerede()    sodaziki(0)  end if  go(the frame)end

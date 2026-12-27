@@ -1,0 +1,1 @@
+on startMovie  global scres  scres = []  baRegister("Taner Topcu", 2933090)  add(scres, baScreenInfo("width"))  add(scres, baScreenInfo("height"))  add(scres, baScreenInfo("depth"))  Ok = baSetDisplay(800, 600, 16, "temp", 0)  if Ok <> 0 then    alert("Ekran modu degiþtirilemedi.")    quit()  end if  baDisableSwitching(1)  set the exitLock to 1end
