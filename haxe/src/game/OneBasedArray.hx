@@ -11,7 +11,7 @@ class OneBasedArray<T> {
     return values.length;
 
   public function get(index: Int): Null<T>
-    return values[index - 1];
+    return index >= 1 && index <= values.length ? values[index - 1] : null;
 
   public function push(value: T): Void
     values.push(value);
