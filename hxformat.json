@@ -1,0 +1,24 @@
+{
+  "indentation": {
+    "character": "  "
+  },
+  "whitespace": {
+    "typeHintColonPolicy": "onlyAfter",
+    "arrowFunctionsPolicy": "around",
+    "functionTypeHaxe3Policy": "around",
+    "functionTypeHaxe4Policy": "around"
+  },
+  "wrapping": {
+    "arrayMatrixWrap": "noMatrixWrap",
+    "arrayWrap": {
+      "defaultWrap": "keep",
+      "rules": []
+    }
+  },
+  "excludes": [
+    "\\.haxelib",
+    "\\.git",
+    "node_modules",
+    "(^|[/\\\\])haxe[/\\\\]export([/\\\\]|$)"
+  ]
+}
