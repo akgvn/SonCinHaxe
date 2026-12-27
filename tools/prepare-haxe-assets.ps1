@@ -1,0 +1,31 @@
+param(
+    [string]$SourceDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'source-assets')
+)
+
+$ErrorActionPreference = 'Stop'
+$source = (Resolve-Path -LiteralPath $SourceDir).Path
+$cast = Join-Path $source 'director-casts'
+$media = Join-Path $source 'music'
+$assets = Join-Path (Split-Path -Parent $PSScriptRoot) 'haxe/assets'
+$audio = Join-Path $assets 'audio'
+$fonts = Join-Path $assets 'fonts'
+
+& node (Join-Path $PSScriptRoot 'matte-baker/bake-matte.mjs') $cast (Join-Path $assets 'casts')
+if ($LASTEXITCODE -ne 0) { throw 'Cast preparation failed. Run npm ci --prefix tools/matte-baker first.' }
+
+New-Item -ItemType Directory -Force -Path $audio, $fonts | Out-Null
+$cues = @{zip4 = 62; nokey = 63; zip2 = 65; hey = 66; kalkanses = 71}
+foreach ($cue in $cues.Keys) {
+    Copy-Item -LiteralPath (Join-Path $cast "levshr/$($cues[$cue]).wav") -Destination (Join-Path $audio "$cue.wav")
+}
+foreach ($track in '18', 'level1') {
+    $inputFile = Join-Path $media "$track.wav"
+    & ffmpeg -hide_banner -loglevel error -y -i $inputFile -c:a libmp3lame -q:a 4 (Join-Path $audio "$track.mp3")
+    if ($LASTEXITCODE -ne 0) { throw "MP3 conversion failed: $inputFile" }
+    & ffmpeg -hide_banner -loglevel error -y -i $inputFile -c:a libvorbis -q:a 4 (Join-Path $audio "$track.ogg")
+    if ($LASTEXITCODE -ne 0) { throw "Vorbis conversion failed: $inputFile" }
+}
+
+foreach ($name in 'AtkinsonHyperlegible-Regular.ttf', 'OFL.txt') {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot "fonts/$name") -Destination $fonts
+}
