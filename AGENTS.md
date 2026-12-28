@@ -22,3 +22,10 @@
 - For gameplay, media, or progression integration changes, use the shared campaign driver in `haxe/tests/integration/CampaignSmoke.hx`. Run `.\tools\test-native-campaign.ps1` (HashLink) or add `-Backend Hxcpp`. For the browser, install the Haxe server dependencies in `README.md`, run `.\tools\test-html5-campaign.ps1`, open `http://127.0.0.1:8087/`, and press Enter or click **Başlat** once to unlock media. Keep the test tab visible.
 - Campaign runs take several minutes. Report a pass only after the native script exits successfully or the browser reports `data-result="pass"`. Test builds and profiles are isolated from the normal playtest builds and saves. Leave user-stopped servers stopped unless asked to restart them.
 - Commit frequently in small, focused changes. Keep unrelated work out of each commit.
+
+## Publishing to GitHub Pages
+
+- GitHub Pages is served from the root of the orphan `pages` branch, not from `master`. Keep generated build output off `master`; the `pages` branch is the exception that holds the deployed HTML5 files directly.
+- Rebuild with `.\tools\package-haxe.ps1 -Target HTML5`. Publish the contents of `haxe/export/html5/bin/` (not `dist/SonCin-HTML5.zip` or a nested folder) so `index.html`, `SonCin.js`, and `assets/` sit at the branch root. Add an empty `.nojekyll` file.
+- Build the branch in a temporary directory so the working tree stays on `master`: run `git init -b pages`, copy in the build files, commit, and push to `origin`'s URL (`git remote get-url origin`) with `git push <origin-url> pages:pages`. Delete the temporary directory afterward.
+- In GitHub, enable publishing under **Settings → Pages → Build and deployment**: choose **Deploy from a branch** and select `pages` / `/ (root)`. The site is published at `https://akgvn.github.io/SonCinHaxe/`.
