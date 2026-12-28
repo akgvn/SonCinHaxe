@@ -20,12 +20,12 @@ Click or press **Esc** or **Enter** to skip the intro. In **Uzman** mode, remain
 
 ## Build and run
 
-The checkout contains the assets needed to build the port. On Windows, install [Haxe](https://haxe.org/download/) **4.3.7**, Node.js (with npm), and FFmpeg, then run these commands from the repository root in PowerShell:
+The checkout contains the assets needed to build the port. On Windows, install [Haxe](https://haxe.org/download/) **4.3.7** and FFmpeg, then run these commands from the repository root in PowerShell:
 
 ```powershell
 haxelib install lime 8.4.0
 haxelib install openfl 9.6.0
-npm ci --prefix tools/matte-baker
+haxelib install format 3.8.0
 .\tools\prepare-haxe-assets.ps1
 .\tools\package-haxe.ps1
 ```
@@ -33,7 +33,7 @@ npm ci --prefix tools/matte-baker
 Packaging creates these archives in `dist/`:
 
 - **Windows x64 — `SonCin-Windows-x64.zip`:** Extract the whole archive and run `SonCin.exe` from the extracted folder. This build uses HashLink **1.16.0**, bundled with Lime.
-- **HTML5 — `SonCin-HTML5.zip`:** Extract the archive and serve its contents over HTTP. Open the page and click **Başlat** to enable audio and video. To serve the unpackaged build locally, run `npx --yes http-server@14.1.1 haxe/export/html5/bin -a 127.0.0.1 -p 8085` and open `http://127.0.0.1:8085/`.
+- **HTML5 — `SonCin-HTML5.zip`:** Extract the archive and serve its contents over HTTP. Open the page and click **Başlat** to enable audio and video. You can also serve the unpackaged build directly from `haxe/export/html5/bin/`.
 
 For a Windows C++ build, install hxcpp (`haxelib install hxcpp`) and Visual Studio’s **Desktop development with C++** workload. Run `.\tools\package-haxe.ps1 -Target WindowsHxcpp` to create `dist/SonCin-Windows-x64-hxcpp.zip`.
 
@@ -47,4 +47,4 @@ For a Windows C++ build, install hxcpp (`haxelib install hxcpp`) and Visual Stud
 
 Install utest with `haxelib install utest 1.13.2`, then run `.\tools\test-haxe.ps1`. The tests cover gameplay and profile rules and compare all seven district layouts with the original Lingo exports. In-game, **F3** shows the Director Score frame, cel, post, and input state for side-by-side comparison with the original.
 
-The [campaign smoke test](haxe/tests/integration/CampaignSmoke.hx) plays through the campaign with real cutscenes and isolated saves. After preparing assets, run `.\tools\test-native-campaign.ps1` for HashLink or add `-Backend Hxcpp`. For HTML5, run `.\tools\test-html5-campaign.ps1`, open `http://127.0.0.1:8087/`, and press **Enter** or click **Başlat** once to enable playback. Keep the tab visible until the page reports `pass` or `fail`.
+The [campaign smoke test](haxe/tests/integration/CampaignSmoke.hx) plays through the campaign with real cutscenes and isolated saves. After preparing assets, run `.\tools\test-native-campaign.ps1` for HashLink or add `-Backend Hxcpp`. For HTML5, install Node.js with npm to run the test server, then run `.\tools\test-html5-campaign.ps1`, open `http://127.0.0.1:8087/`, and press **Enter** or click **Başlat** once to enable playback. Keep the tab visible until the page reports `pass` or `fail`.

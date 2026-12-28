@@ -10,8 +10,8 @@
 
 - `haxe/src/game/` contains platform-independent rules and models. Keep OpenFL, Lime, and platform conditionals out of it. Use enums for closed sets; preserve the existing Turkish TSV save values and score columns at the storage boundary.
 - `haxe/src/Main.hx` is the maintained application entry point. `haxe/src/host/` handles media and storage; `haxe/src/view/` renders state without deciding gameplay rules. Keep native code shared between HashLink and hxcpp unless a backend actually requires different behavior.
-- Never edit or commit `haxe/export/`, including Lime's generated `ApplicationMain.hx`. `haxe/assets/`, `dist/`, and `tools/matte-baker/node_modules/` are also generated. Change the maintained source, `haxe/project.xml`, or the scripts in `tools/` instead.
-- Prepare assets with `npm ci --prefix tools/matte-baker`, then `.\tools\prepare-haxe-assets.ps1`. Asset preparation reads the checked-in Director exports and WAVs. Builds copy the checked-in cutscenes as loose MP4s.
+- Never edit or commit `haxe/export/`, including Lime's generated `ApplicationMain.hx`. `haxe/assets/` and `dist/` are also generated. Change the maintained source, `haxe/project.xml`, or the scripts in `tools/` instead.
+- Install `format` 3.8.0 and run `.\tools\prepare-haxe-assets.ps1` to prepare the checked-in Director exports and WAVs. Builds copy the checked-in cutscenes as loose MP4s.
 
 ## Build and verify
 

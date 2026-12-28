@@ -10,8 +10,8 @@ $assets = Join-Path (Split-Path -Parent $PSScriptRoot) 'haxe/assets'
 $audio = Join-Path $assets 'audio'
 $fonts = Join-Path $assets 'fonts'
 
-& node (Join-Path $PSScriptRoot 'matte-baker/bake-matte.mjs') $cast (Join-Path $assets 'casts')
-if ($LASTEXITCODE -ne 0) { throw 'Cast preparation failed. Run npm ci --prefix tools/matte-baker first.' }
+& haxe -cp $PSScriptRoot -lib format:3.8.0 --run BakeMatte $cast (Join-Path $assets 'casts')
+if ($LASTEXITCODE -ne 0) { throw 'Cast preparation failed. See the Haxe output above.' }
 
 New-Item -ItemType Directory -Force -Path $audio, $fonts | Out-Null
 $cues = @{zip4 = 62; nokey = 63; zip2 = 65; hey = 66; kalkanses = 71; teneke = 72}
