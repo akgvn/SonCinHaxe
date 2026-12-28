@@ -1,0 +1,120 @@
+package view;
+
+import game.Courses;
+import game.MenuModel;
+
+class MenuView extends ScoreView {
+  static final mainArrowY = [37, 108, 177, 316];
+  static final mainArt = [223, 224, 225, 227];
+
+  public function draw(menu: MenuModel): Void {
+    begin();
+    var player = menu.player();
+    var hover = menu.hover != null ? menu.hover.action : null;
+    switch (menu.screen) {
+      case "main", "surprise":
+        art(221, 0, 0);
+        for (i in 0...mainArt.length) {
+          var button = MenuModel.mainButtons[i];
+          art(mainArt[i], button.x, button.y);
+          if (hover == button.action)
+            art(222, 750, mainArrowY[i]);
+        }
+        if (hover == null)
+          art(222, 750, mainArrowY[0]);
+        art(61, 17, 501, 1, 150, 94);
+        art(195, 744, 410);
+        art(196, 744, 477);
+        art(331, 743, 542);
+        text(player.name, 18, 149, 300);
+        if (hover == "help")
+          art(341, 65, 41);
+        if (menu.screen == "surprise") {
+          box(175, 240, 450, 116, 0x0A0F24, 0.96);
+          text("Eski Son Cin web sayfası açılmıyor.\nGeri dönmek için tıklayın.", 185, 265, 430, 22, CENTER, 0xFFFFFF, true);
+        }
+      case "players":
+        art(231, 0, 0);
+        art(hover == "back" ? 235 : 234, 70, 38);
+        art(hover == "erase" ? 233 : 232, 70, 115);
+        for (i in 1...7) {
+          var entry = menu.players.get(i);
+          var selected = i == menu.selected;
+          var color = selected ? 0xFFFF00 : 0xFFFFFF;
+          var y = 52 + (i - 1) * 47;
+          text(menu.editing && selected ? menu.input + "_" : entry.name, 383, y, 190, 22, LEFT, color);
+          text(Std.string(MenuModel.total(entry)), 576, y + 8, 98, 22, CENTER, color);
+          text(entry.nextLevel == 8 ? "-" : Std.string(entry.nextLevel), 685, y + 8, 65, 22, LEFT, color);
+          if (menu.hover != null && menu.hover.index == i)
+            art(222, 749, y + 1);
+        }
+        art(237, 10, 538);
+        art(331, 737, 542);
+        if (hover == "back")
+          art(222, 178, 46);
+        else if (hover == "erase")
+          art(222, 178, 125);
+        if (hover == "help")
+          art(342, 148, 61);
+      case "start":
+        art(21, -12, 0);
+        for (i in 0...MenuModel.levelRows.length) {
+          var number = i + 1;
+          var y = MenuModel.levelRows[i];
+          art(21 + number, 588, y, number == player.nextLevel && number <= Courses.count ? 1 : 0.4);
+          if (player.scores.exists(number))
+            text(Std.string(player.scores.get(number)), 591, y + 13, 141, 22, CENTER);
+        }
+        if (menu.canPlay())
+          art(hover == "play" ? 30 : 29, 6, 376);
+        art(hover == "back" ? 40 : 39, 103, 376);
+        art(hover == "restart" ? 187 : 186, 21, 433);
+        if (player.nextLevel == 1 || player.mode == "caylak")
+          art(player.mode == "caylak" ? 181 : 182, 288, 73);
+        if (player.nextLevel == 1 || player.mode == "uzman")
+          art(player.mode == "uzman" ? 183 : 184, 391, 73);
+        if (player.mode == "uzman")
+          for (i in 0...player.lives)
+            art(140, 698 - i * 60, 16);
+        art(331, 746, 107);
+        if (player.nextLevel > Courses.count && player.nextLevel < 8)
+          text("Adalar tamamlandı", 18, 343, 220, 18);
+        if (hover == "help")
+          art(343, 15, 138);
+      case "rules":
+        art(207, 0, 0);
+        art(hover != null ? 40 : 39, 683, 11);
+      case "credits":
+        art(371, 0, 0);
+        art(372, 23, 599 - (menu.elapsed * 70) % 1800);
+        art(373, 0, 0);
+        art(hover != null ? 40 : 39, 674, 542);
+      case "scores":
+        art(86, 0, 0);
+        for (i in 0...Std.int(Math.min(10, menu.ranking.length))) {
+          var score = menu.ranking[i];
+          text(score.name, 452, 60 + i * 25, 170);
+          text(Std.string(score.points), 623, 60 + i * 25, 88, 22, RIGHT);
+        }
+        art(hover != null ? 40 : 39, 20, 442);
+      case "result":
+        art(46, 0, 0);
+        for (i in 0...menu.result.number)
+          art(211, 242 - i * 37, 480);
+        if (menu.result.flawlessBonus > 0) {
+          art(301, 407, 191);
+          if (player.mode == "uzman")
+            art(303, 475, 262);
+          else
+            art(302, 476, 259);
+        }
+      case "gameOver":
+        art(89, 0, 0);
+    }
+    end();
+  }
+
+  function art(member: Int, x: Float, y: Float, alpha = 1.0, width: Null<Int> = null, height: Null<Int> = null): Void {
+    bitmap("menu", member, x, y, 0, 0, alpha, width, height);
+  }
+}

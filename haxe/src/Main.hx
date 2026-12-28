@@ -1,0 +1,209 @@
+import game.Level;
+import game.MenuModel;
+import game.MenuModel.Player;
+import haxe.Timer;
+import host.AudioHost;
+import host.FileStore;
+import openfl.display.Sprite;
+import openfl.display.StageAlign;
+import openfl.display.StageScaleMode;
+import openfl.events.Event;
+import openfl.events.KeyboardEvent;
+import openfl.events.MouseEvent;
+import openfl.geom.Rectangle;
+import openfl.ui.Keyboard;
+import openfl.ui.Mouse;
+import view.MenuView;
+import view.ScoreView;
+import view.StageView;
+
+class Main extends Sprite {
+  final canvas = new Sprite();
+  final menuView = new MenuView();
+  final stageView = new StageView();
+  final overlay = new ScoreView();
+  var menu: MenuModel;
+  var audio: AudioHost;
+  var level: Null<Level>;
+  var lastStamp: Float;
+  var confirmExit = false;
+  var showTrace = false;
+  var waitingForClick = #if html5 true #else false #end;
+
+  public function new() {
+    super();
+    if (stage != null)
+      initialize();
+    else
+      addEventListener(Event.ADDED_TO_STAGE, _ -> initialize());
+  }
+
+  function initialize(): Void {
+    stage.scaleMode = StageScaleMode.NO_SCALE;
+    stage.align = StageAlign.TOP_LEFT;
+    stage.color = 0x000000;
+    canvas.scrollRect = new Rectangle(0, 0, 800, 600);
+    addChild(canvas);
+    canvas.addChild(menuView);
+    canvas.addChild(stageView);
+    canvas.addChild(overlay);
+    audio = new AudioHost();
+    menu = new MenuModel(FileStore.create(), startLevel, quit);
+    stage.addEventListener(Event.RESIZE, _ -> resize());
+    stage.addEventListener(MouseEvent.MOUSE_UP, mouseUp);
+    stage.addEventListener(KeyboardEvent.KEY_UP, keyUp);
+    stage.window.onTextInput.add(text -> {
+      if (level == null)
+        menu.textInput(text);
+    });
+    #if html5
+    stage.addEventListener(KeyboardEvent.KEY_DOWN, event -> {
+      if ((!menu.editing
+        && (event.keyCode == Keyboard.UP || event.keyCode == Keyboard.LEFT || event.keyCode == Keyboard.DOWN || event.keyCode == Keyboard.SPACE))
+        || event.keyCode == Keyboard.F3)
+        event.preventDefault();
+    });
+    #end
+    if (!waitingForClick)
+      audio.playMenu();
+    resize();
+    render();
+    lastStamp = Timer.stamp();
+    addEventListener(Event.ENTER_FRAME, _ -> update());
+  }
+
+  function resize(): Void {
+    var scale = Math.min(stage.stageWidth / 800, stage.stageHeight / 600);
+    if (scale <= 0)
+      return;
+    canvas.scaleX = canvas.scaleY = scale;
+    canvas.x = (stage.stageWidth - 800 * scale) / 2;
+    canvas.y = (stage.stageHeight - 600 * scale) / 2;
+  }
+
+  function startLevel(player: Player): Void {
+    audio.stopMusic();
+    level = new Level(player.mode, player.name, audio.playEvent, () -> false, player.lives);
+    Mouse.hide();
+  }
+
+  function quit(): Void {
+    #if html5
+    waitingForClick = true;
+    audio.stopMusic();
+    #else
+    lime.system.System.exit(0);
+    #end
+  }
+
+  function update(): Void {
+    var now = Timer.stamp();
+    var dt = Math.max(0, Math.min(0.25, now - lastStamp));
+    lastStamp = now;
+    if (!waitingForClick) {
+      if (level == null) {
+        menu.update(dt);
+        menu.hover = menu.hit((stage.mouseX - canvas.x) / canvas.scaleX, (stage.mouseY - canvas.y) / canvas.scaleY);
+      } else if (!confirmExit) {
+        level.update(dt);
+        if (level.result != null) {
+          menu.complete({
+            number: level.number,
+            bonus: level.bonus,
+            canlar: level.canlar,
+            result: level.result,
+            flawlessBonus: level.flawlessBonus
+          });
+          level = null;
+          audio.finishLevel();
+          Mouse.show();
+        }
+      }
+    }
+    render();
+  }
+
+  function render(): Void {
+    menuView.visible = level == null;
+    stageView.visible = level != null;
+    if (level == null)
+      menuView.draw(menu);
+    else
+      stageView.draw(level);
+
+    overlay.begin();
+    if (waitingForClick) {
+      overlay.box(0, 0, 800, 600, 0, 0.55);
+      overlay.box(250, 245, 300, 110, 0x0A0F24, 0.96, 8);
+      overlay.text("Başlat", 250, 270, 300, 35, CENTER);
+      overlay.text("Click to play", 250, 318, 300, 16, CENTER);
+    }
+    if (confirmExit) {
+      overlay.box(170, 165, 460, 270, 0x0A0F24, 0.92, 8);
+      overlay.text("Oyundan çık?", 180, 182, 440, 35, CENTER);
+      overlay.text("Evet: Enter   Hayır: Esc", 180, 246, 440, 22, CENTER);
+    }
+    if (showTrace) {
+      overlay.box(0, 0, level == null ? 185 : 800, 26, 0, 0.85);
+      var message = level == null ? "Menu Score " + menu.scoreFrame() : 'Score ${level.frame}   member ${level.cel}   currentBaba ${level.currentBaba}'
+        + '   tusenable ${level.tusenable ? "1" : "0"}   idlex ${level.idlex()}   bonus ${level.bonus}';
+      overlay.text(message, 8, 3, 790, 16);
+    }
+    overlay.end();
+  }
+
+  function syncTextInput(): Void {
+    var editing = level == null && menu.editing;
+    if (stage.window.textInputEnabled != editing)
+      stage.window.textInputEnabled = editing;
+  }
+
+  function mouseUp(event: MouseEvent): Void {
+    if (waitingForClick) {
+      waitingForClick = false;
+      audio.playMenu();
+      return;
+    }
+    if (level == null) {
+      menu.mouseUp((event.stageX - canvas.x) / canvas.scaleX, (event.stageY - canvas.y) / canvas.scaleY, Timer.stamp());
+      syncTextInput();
+    }
+  }
+
+  function keyUp(event: KeyboardEvent): Void {
+    var key = switch (event.keyCode) {
+      case Keyboard.F3: "f3";
+      case Keyboard.ESCAPE: "escape";
+      case Keyboard.ENTER: "return";
+      case Keyboard.BACKSPACE: "backspace";
+      case Keyboard.UP: "up";
+      case Keyboard.LEFT: "left";
+      case Keyboard.DOWN: "down";
+      case Keyboard.SPACE: "space";
+      case Keyboard.P: "p";
+      case Keyboard.S: "s";
+      case Keyboard.Y: "y";
+      case Keyboard.N: "n";
+      default: return;
+    };
+    if (key == "f3") {
+      showTrace = !showTrace;
+    } else if (waitingForClick) {
+      return;
+    } else if (confirmExit) {
+      if (key == "escape" || key == "n")
+        confirmExit = false;
+      else if (key == "return" || key == "y") {
+        confirmExit = false;
+        level.abort();
+      }
+    } else if (level == null) {
+      menu.keyUp(key);
+      syncTextInput();
+    } else if (key == "escape") {
+      confirmExit = true;
+    } else {
+      level.keyUp(key);
+    }
+  }
+}

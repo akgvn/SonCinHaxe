@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+    <app title="Son Cin" file="SonCin" main="Main" package="com.soncin.haxe" path="export" />
+    <window width="800" height="600" fps="60" hardware="true" vsync="true" resizable="true" background="#000000" />
+    <source path="src" />
+    <haxelib name="lime" version="8.4.0" />
+    <haxelib name="openfl" version="9.6.0" />
+    <assets path="assets/casts" include="*.png" />
+    <assets path="assets/audio" include="*.wav" type="sound" />
+    <assets path="assets/audio" include="*.ogg" type="music" unless="html5" />
+    <assets path="assets/audio" include="*.mp3" type="music" if="html5" />
+    <assets path="assets/fonts" include="*.ttf" type="font" />
+    <assets path="assets/fonts" include="OFL.txt" type="text" />
+</project>
