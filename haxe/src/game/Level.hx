@@ -28,6 +28,20 @@ typedef FallState = {
   var fy: Int;
 }
 
+typedef SodaState = {
+  var loc: Int;
+  var x: Int;
+  var rotation: Int;
+  var lastSpawn: Int;
+  var active: Bool;
+  var visible: Bool;
+}
+
+typedef LevelOptions = {
+  ?lives: Int,
+  ?skipLaugh: Bool
+}
+
 class Level {
   static inline var scoreInterval = 1 / 21;
   static inline var directorTick = 1 / 60;
@@ -78,14 +92,27 @@ class Level {
     700
   ];
 
-  public final number = 1;
+  public final number: Int;
   public final expert: Bool;
   public final playerName: String;
 
   final emit: String -> String -> Void;
   final videoPlaying: Void -> Bool;
 
-  public final posts = Courses.newPosts();
+  public final posts: OneBasedArray<Post>;
+
+  final sodaSpawns: Map<Int, Bool>;
+  final introSeconds: Null<Float>;
+  final skipLaugh: Bool;
+
+  public final soda: SodaState = {
+    loc: -100,
+    x: 400,
+    rotation: 0,
+    lastSpawn: -5,
+    active: false,
+    visible: false
+  };
   public var currentBaba = 2;
   public var bonus: Int;
   public final dusmebonusu = 500;
@@ -111,13 +138,21 @@ class Level {
   public var result: Null<String>;
   public var flawlessBonus = 0;
 
-  public function new(mode: String, playerName: String, emit: String -> String -> Void, videoPlaying: Void -> Bool, lives: Int = 5) {
+  public function new(number: Int, mode: String, playerName: String, emit: String -> String -> Void, videoPlaying: Void -> Bool, ?options: LevelOptions) {
+    this.number = number;
     expert = mode == "uzman";
     this.playerName = playerName;
     this.emit = emit;
     this.videoPlaying = videoPlaying;
+    var course = Courses.create(number);
+    posts = course.posts;
+    sodaSpawns = course.sodaSpawns;
+    introSeconds = course.introSeconds;
     bonus = expert ? 10000 : 5000;
-    canlar = lives;
+    skipLaugh = number >= 4 && options != null && options.skipLaugh == true;
+    if (skipLaugh)
+      bonus -= 3000;
+    canlar = options != null && options.lives != null ? options.lives : 5;
     babalariDiz();
   }
 
@@ -161,7 +196,7 @@ class Level {
       case 27, 52:
         emit("video", "dus");
       case 70:
-        emit("video", "win01");
+        emit("video", "win" + StringTools.lpad(Std.string(number), "0", 2));
       case 35, 58, 75:
         emit("stopVideo", null);
       default:
@@ -221,6 +256,29 @@ class Level {
     }
   }
 
+  // levshr/169.ls: test the old horizontal position before advancing the can.
+  public function sodaziki(scroll: Int): Void {
+    if (!soda.active) {
+      if (!sodaSpawns.exists(currentBaba) || soda.lastSpawn == currentBaba)
+        return;
+      soda.active = true;
+      soda.lastSpawn = currentBaba;
+      emit("cue", "teneke");
+    }
+    var hit = soda.x >= cinX && shieldAt == null;
+    if (hit || soda.loc > 800) {
+      soda.active = soda.visible = false;
+      soda.loc = soda.x = -100;
+      if (hit)
+        fall(47);
+      return;
+    }
+    soda.loc += scroll == 0 ? 25 : (scroll == 1 ? 4 : 2);
+    soda.x = soda.loc;
+    soda.visible = true;
+    soda.rotation = (soda.rotation + 30) % 360;
+  }
+
   static function shiftBackdrop(layer: Backdrop, displacement: Int): Void {
     layer.x += displacement;
     if (layer.x > -30)
@@ -233,10 +291,15 @@ class Level {
 
   function stepJump(): Void {
     var motion = jump;
+    var scroll = motion.distance == 2 && motion.steps <= 6 ? 2 : 1;
     for (slot in 1...platformX.length + 1) {
       var platform = platforms.get(slot);
       if (platform != null)
         platform.x += 17;
+      // All ten Director channels advance the soda, even empty ones.
+      sodaziki(scroll);
+      if (jump == null)
+        return;
     }
     ziplat();
     if (jump == null)
@@ -337,11 +400,18 @@ class Level {
         emit("music", "restart");
     } else if (frame == 12) {
       shieldAt = null;
+      soda.active = soda.visible = false;
+      soda.lastSpawn = currentBaba;
     } else if (frame == 16) {
       if (!paused) {
         ziplat();
         bonus--;
+        if (this.frame == 16)
+          sodaziki(0);
       }
+      return;
+    } else if (skipLaugh && (frame == 24 || frame == 49)) {
+      go(frame == 24 ? 35 : 60);
       return;
     } else if ((frame == 32 || frame == 56 || frame == 73) && videoPlaying()) {
       return;
@@ -373,8 +443,8 @@ class Level {
       var interval = scoreInterval;
       if (jump != null || fallStep)
         interval = directorTick;
-      else if (frame == 3)
-        interval = Courses.introSeconds;
+      else if (frame == 3 && introSeconds != null)
+        interval = introSeconds;
       if (pendingTime < interval)
         break;
       pendingTime -= interval;

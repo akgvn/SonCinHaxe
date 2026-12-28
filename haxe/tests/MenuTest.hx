@@ -2,7 +2,7 @@ import game.MenuModel;
 import utest.Assert;
 
 class MenuTest extends utest.Test {
-  public function testProfileAndLevelOneBoundary(): Void {
+  public function testProfileAndProgression(): Void {
     var saved: Null<String> = null;
     var store: Store = {read: _ -> saved, write: (_, value) -> saved = value};
     var launches = 0;
@@ -39,9 +39,9 @@ class MenuTest extends utest.Test {
     Assert.equals("result", menu.screen);
     menu.update(0.02);
     Assert.equals("start", menu.screen);
-    Assert.isFalse(menu.canPlay());
+    Assert.isTrue(menu.canPlay());
     menu.keyUp("return");
-    Assert.equals(1, launches);
+    Assert.equals(2, launches);
     Assert.stringContains("Çınar%25", saved);
     menu = new MenuModel(store, _ -> launches++, () -> {}, () -> {});
     Assert.equals(2, menu.selected);

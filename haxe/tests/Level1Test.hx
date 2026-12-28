@@ -10,7 +10,7 @@ class Level1Test extends utest.Test {
   function run(mode = "caylak"): Level {
     events = [];
     playing = false;
-    return new Level(mode, "Test", (kind, value) -> events.push(kind + ":" + value), () -> playing);
+    return new Level(1, mode, "Test", (kind, value) -> events.push(kind + ":" + value), () -> playing);
   }
 
   function untilState(level: Level, predicate: Level -> Bool): Void {
