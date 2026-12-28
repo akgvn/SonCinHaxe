@@ -47,11 +47,15 @@ class AudioHost {
   }
 
   public function finishLevel(): Void {
+    stopAll();
+    playMenu();
+  }
+
+  public function stopAll(): Void {
     stopMusic();
     for (channel in channels)
       channel.stop();
     channels.clear();
-    playMenu();
   }
 
   public function playEvent(kind: String, value: String): Void {
@@ -71,7 +75,7 @@ class AudioHost {
           channels.remove(index);
         else
           channels.set(index, channel);
-      default: // This build has no video playback.
+      default:
     }
   }
 }

@@ -47,12 +47,14 @@ class Level1Test extends utest.Test {
     Assert.equals(4, level.canlar);
     Assert.equals(score, level.bonus);
     untilState(level, run -> run.frame == 32);
+    Assert.contains("video:dus", events);
     playing = true;
     level.update(0.5);
     Assert.equals(32, level.frame);
     Assert.equals(score, level.bonus);
     playing = false;
     untilState(level, run -> run.frame == 12);
+    Assert.contains("stopVideo:null", events);
     Assert.equals(2, level.currentBaba);
     Assert.equals(score - 500, level.bonus);
     untilState(level, ready);
@@ -92,8 +94,8 @@ class Level1Test extends utest.Test {
   function testFlawlessClear(): Void {
     var level = run();
     for (_ in 0...60) {
-      untilState(level, run -> ready(run) || run.result != null);
-      if (level.result != null)
+      untilState(level, run -> ready(run) || run.frame >= 67);
+      if (level.frame >= 67)
         break;
       var moves = level.idlex();
       var key = if (moves.indexOf("U") >= 0) "up" else if (moves.indexOf("L") >= 0) "left" else if (moves.indexOf("J") >= 0) "up" else
@@ -101,12 +103,20 @@ class Level1Test extends utest.Test {
       level.keyUp(key);
       untilState(level, run -> run.jump == null);
     }
+    untilState(level, run -> run.frame == 73);
+    Assert.contains("video:win01", events);
+    playing = true;
+    level.update(0.5);
+    Assert.equals(73, level.frame);
+    Assert.isNull(level.result);
+    playing = false;
+    untilState(level, run -> run.result != null);
+    Assert.equals("stopVideo:null", events[events.length - 1]);
     Assert.equals("clear", level.result);
     Assert.equals(210, level.frame);
     Assert.equals(50, level.currentBaba);
     Assert.equals(0, level.falls);
     Assert.equals(2000, level.flawlessBonus);
-    Assert.contains("video:win01", events);
   }
 
   function testZeroShieldAndAbort(): Void {

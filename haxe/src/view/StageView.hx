@@ -48,14 +48,16 @@ class StageView extends ScoreView {
       bitmap("lev1", 161, 400, 300, 400, 300);
     else if (level.frame < 67)
       playfield(level);
+    end();
+  }
 
+  public static function drawOverlay(level: Level, overlay: ScoreView): Void {
     if ((level.frame >= 35 && level.frame <= 44) || (level.frame >= 60 && level.frame <= 63)) {
-      box(0, 0, 800, 520, 0x000000, 0.4);
-      text("-" + level.dusmebonusu, 629, 6, 117, 35, CENTER);
+      overlay.box(0, 0, 800, 520, 0x000000, 0.4);
+      overlay.text("-" + level.dusmebonusu, 629, 6, 117, 35, CENTER);
     }
     if (level.paused)
-      text("Duraklatıldı", 0, 280, 800, 35, CENTER);
-    end();
+      overlay.text("Duraklatıldı", 0, 280, 800, 35, CENTER);
   }
 
   function playfield(level: Level): Void {

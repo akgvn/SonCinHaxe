@@ -6,7 +6,12 @@ class MenuTest extends utest.Test {
     var saved: Null<String> = null;
     var store: Store = {read: _ -> saved, write: (_, value) -> saved = value};
     var launches = 0;
-    var menu = new MenuModel(store, _ -> launches++, () -> {});
+    var intros = 0;
+    var menu = new MenuModel(store, _ -> launches++, () -> intros++, () -> {});
+    menu.hover = menu.hit(580, 255);
+    Assert.equals(49, menu.scoreFrame());
+    menu.mouseUp(580, 255, 0);
+    Assert.equals(1, intros);
     menu.mouseUp(600, 110, 1);
     Assert.equals("players", menu.screen);
     menu.mouseUp(400, 100, 2);
@@ -38,7 +43,7 @@ class MenuTest extends utest.Test {
     menu.keyUp("return");
     Assert.equals(1, launches);
     Assert.stringContains("Çınar%25", saved);
-    menu = new MenuModel(store, _ -> launches++, () -> {});
+    menu = new MenuModel(store, _ -> launches++, () -> {}, () -> {});
     Assert.equals(2, menu.selected);
     Assert.equals("Çınar%", menu.player().name);
     Assert.equals(2, menu.player().nextLevel);

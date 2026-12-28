@@ -4,8 +4,7 @@ import game.Courses;
 import game.MenuModel;
 
 class MenuView extends ScoreView {
-  static final mainArrowY = [37, 108, 177, 316];
-  static final mainArt = [223, 224, 225, 227];
+  static final mainArrowY = [37, 108, 177, 244, 316];
 
   public function draw(menu: MenuModel): Void {
     begin();
@@ -14,9 +13,9 @@ class MenuView extends ScoreView {
     switch (menu.screen) {
       case "main", "surprise":
         art(221, 0, 0);
-        for (i in 0...mainArt.length) {
+        for (i in 0...mainArrowY.length) {
           var button = MenuModel.mainButtons[i];
-          art(mainArt[i], button.x, button.y);
+          art(223 + i, button.x, button.y);
           if (hover == button.action)
             art(222, 750, mainArrowY[i]);
         }

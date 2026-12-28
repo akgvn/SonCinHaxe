@@ -48,13 +48,21 @@ class MenuModel {
     new MenuButton("start", 598, 29, 130, 55),
     new MenuButton("players", 584, 106, 148, 54),
     new MenuButton("credits", 601, 173, 128, 57),
+    new MenuButton("intro", 570, 235, 159, 64),
     new MenuButton("quit", 613, 306, 118, 55),
     new MenuButton("scores", 17, 501, 150, 94),
     new MenuButton("rules", 744, 410, 50, 50),
     new MenuButton("surprise", 744, 477, 50, 50),
     new MenuButton("help", 743, 542, 50, 50)
   ];
-  static final mainFrames = ["start" => 34, "players" => 39, "credits" => 44, "quit" => 54, "scores" => 59];
+  static final mainFrames = [
+    "start" => 34,
+    "players" => 39,
+    "credits" => 44,
+    "intro" => 49,
+    "quit" => 54,
+    "scores" => 59
+  ];
   public static final levelRows = [102, 168, 236, 305, 373, 441, 510];
   static final continueButton = new MenuButton("back", 70, 38, 95, 55);
   static final eraseButton = new MenuButton("erase", 70, 115, 95, 55);
@@ -84,6 +92,7 @@ class MenuModel {
 
   final store: Store;
   final launch: Player -> Void;
+  final replayIntro: Void -> Void;
   final quit: Void -> Void;
 
   public final players: OneBasedArray<Player> = new OneBasedArray();
@@ -98,9 +107,10 @@ class MenuModel {
 
   var lastClick: Null<{index: Int, time: Float}>;
 
-  public function new(store: Store, launch: Player -> Void, quit: Void -> Void) {
+  public function new(store: Store, launch: Player -> Void, replayIntro: Void -> Void, quit: Void -> Void) {
     this.store = store;
     this.launch = launch;
+    this.replayIntro = replayIntro;
     this.quit = quit;
     for (i in 1...7)
       players.push(profile(i, "caylak"));
@@ -290,6 +300,8 @@ class MenuModel {
         entry.lives = reset.lives;
         entry.scores = reset.scores;
         save();
+      case "intro":
+        replayIntro();
       case "quit":
         quit();
       case "back":
@@ -374,4 +386,7 @@ class MenuModel {
     if (elapsed >= 3 && (screen == "result" || screen == "gameOver"))
       go("start");
   }
+
+  public function showMain(): Void
+    go("main");
 }

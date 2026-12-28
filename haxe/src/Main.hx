@@ -3,6 +3,7 @@ import game.MenuModel;
 import game.MenuModel.Player;
 import haxe.Timer;
 import host.AudioHost;
+import host.CutscenePlayer;
 import host.FileStore;
 import openfl.display.Sprite;
 import openfl.display.StageAlign;
@@ -18,14 +19,18 @@ import view.ScoreView;
 import view.StageView;
 
 class Main extends Sprite {
+  static final introClips = ["mmjen", "mavijen", "jen"];
+
   final canvas = new Sprite();
   final menuView = new MenuView();
   final stageView = new StageView();
+  final cutscene = new CutscenePlayer();
   final overlay = new ScoreView();
   var menu: MenuModel;
   var audio: AudioHost;
   var level: Null<Level>;
   var lastStamp: Float;
+  var introIndex = -1;
   var confirmExit = false;
   var showTrace = false;
   var waitingForClick = #if html5 true #else false #end;
@@ -46,9 +51,11 @@ class Main extends Sprite {
     addChild(canvas);
     canvas.addChild(menuView);
     canvas.addChild(stageView);
+    canvas.addChild(cutscene);
     canvas.addChild(overlay);
     audio = new AudioHost();
-    menu = new MenuModel(FileStore.create(), startLevel, quit);
+    menu = new MenuModel(FileStore.create(), startLevel, replayIntro, quit);
+    stage.window.onClose.add(stopMedia);
     stage.addEventListener(Event.RESIZE, _ -> resize());
     stage.addEventListener(MouseEvent.MOUSE_UP, mouseUp);
     stage.addEventListener(KeyboardEvent.KEY_UP, keyUp);
@@ -65,7 +72,7 @@ class Main extends Sprite {
     });
     #end
     if (!waitingForClick)
-      audio.playMenu();
+      replayIntro();
     resize();
     render();
     lastStamp = Timer.stamp();
@@ -82,15 +89,55 @@ class Main extends Sprite {
   }
 
   function startLevel(player: Player): Void {
+    cutscene.stop();
     audio.stopMusic();
-    level = new Level(player.mode, player.name, audio.playEvent, () -> false, player.lives);
+    level = new Level(player.mode, player.name, playEvent, () -> cutscene.isPlaying, player.lives);
     Mouse.hide();
   }
 
+  function playEvent(kind: String, value: String): Void {
+    switch (kind) {
+      case "video":
+        cutscene.playNew(value);
+      case "stopVideo":
+        cutscene.stop();
+      default:
+        audio.playEvent(kind, value);
+    }
+  }
+
+  function replayIntro(): Void {
+    waitingForClick = false;
+    audio.stopMusic();
+    introIndex = 0;
+    nextIntro();
+  }
+
+  function nextIntro(): Void {
+    while (introIndex < introClips.length) {
+      cutscene.playNew(introClips[introIndex++]);
+      if (cutscene.isPlaying)
+        return;
+    }
+    finishIntro();
+  }
+
+  function finishIntro(): Void {
+    cutscene.stop();
+    introIndex = -1;
+    menu.showMain();
+    audio.playMenu();
+  }
+
+  function stopMedia(): Void {
+    cutscene.stop();
+    audio.stopAll();
+  }
+
   function quit(): Void {
+    stopMedia();
     #if html5
     waitingForClick = true;
-    audio.stopMusic();
     #else
     lime.system.System.exit(0);
     #end
@@ -101,12 +148,17 @@ class Main extends Sprite {
     var dt = Math.max(0, Math.min(0.25, now - lastStamp));
     lastStamp = now;
     if (!waitingForClick) {
-      if (level == null) {
+      cutscene.update();
+      if (introIndex >= 0) {
+        if (!cutscene.isPlaying)
+          nextIntro();
+      } else if (level == null) {
         menu.update(dt);
         menu.hover = menu.hit((stage.mouseX - canvas.x) / canvas.scaleX, (stage.mouseY - canvas.y) / canvas.scaleY);
       } else if (!confirmExit) {
         level.update(dt);
         if (level.result != null) {
+          cutscene.stop();
           menu.complete({
             number: level.number,
             bonus: level.bonus,
@@ -124,26 +176,28 @@ class Main extends Sprite {
   }
 
   function render(): Void {
-    menuView.visible = level == null;
+    menuView.visible = level == null && introIndex < 0;
     stageView.visible = level != null;
-    if (level == null)
+    if (menuView.visible)
       menuView.draw(menu);
-    else
+    if (stageView.visible)
       stageView.draw(level);
 
     overlay.begin();
+    if (level != null)
+      StageView.drawOverlay(level, overlay);
     if (waitingForClick) {
       overlay.box(0, 0, 800, 600, 0, 0.55);
       overlay.box(250, 245, 300, 110, 0x0A0F24, 0.96, 8);
       overlay.text("Başlat", 250, 270, 300, 35, CENTER);
-      overlay.text("Click to play", 250, 318, 300, 16, CENTER);
+      overlay.text("Click or press Enter", 250, 318, 300, 16, CENTER);
     }
     if (confirmExit) {
       overlay.box(170, 165, 460, 270, 0x0A0F24, 0.92, 8);
       overlay.text("Oyundan çık?", 180, 182, 440, 35, CENTER);
       overlay.text("Evet: Enter   Hayır: Esc", 180, 246, 440, 22, CENTER);
     }
-    if (showTrace) {
+    if (showTrace && introIndex < 0) {
       overlay.box(0, 0, level == null ? 185 : 800, 26, 0, 0.85);
       var message = level == null ? "Menu Score " + menu.scoreFrame() : 'Score ${level.frame}   member ${level.cel}   currentBaba ${level.currentBaba}'
         + '   tusenable ${level.tusenable ? "1" : "0"}   idlex ${level.idlex()}   bonus ${level.bonus}';
@@ -160,8 +214,11 @@ class Main extends Sprite {
 
   function mouseUp(event: MouseEvent): Void {
     if (waitingForClick) {
-      waitingForClick = false;
-      audio.playMenu();
+      replayIntro();
+      return;
+    }
+    if (introIndex >= 0) {
+      finishIntro();
       return;
     }
     if (level == null) {
@@ -189,18 +246,25 @@ class Main extends Sprite {
     if (key == "f3") {
       showTrace = !showTrace;
     } else if (waitingForClick) {
-      return;
+      if (key == "return")
+        replayIntro();
     } else if (confirmExit) {
-      if (key == "escape" || key == "n")
+      if (key == "escape" || key == "n") {
         confirmExit = false;
-      else if (key == "return" || key == "y") {
+        cutscene.resume();
+      } else if (key == "return" || key == "y") {
         confirmExit = false;
+        cutscene.stop();
         level.abort();
       }
+    } else if (introIndex >= 0) {
+      if (key == "escape" || key == "return")
+        finishIntro();
     } else if (level == null) {
       menu.keyUp(key);
       syncTextInput();
     } else if (key == "escape") {
+      cutscene.pause();
       confirmExit = true;
     } else {
       level.keyUp(key);
