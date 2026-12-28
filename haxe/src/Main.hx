@@ -3,6 +3,7 @@ import game.Level;
 import game.LevelEvent;
 import game.MenuModel;
 import game.MenuModel.Player;
+import game.MenuModel.Store;
 import haxe.Timer;
 import host.AudioHost;
 import host.CutscenePlayer;
@@ -28,6 +29,7 @@ class Main extends Sprite {
   final stageView = new StageView();
   final cutscene = new CutscenePlayer();
   final overlay = new ScoreView();
+  final profileStore: Null<Store>;
   var menu: MenuModel;
   var audio: AudioHost;
   var level: Null<Level>;
@@ -37,8 +39,9 @@ class Main extends Sprite {
   var showTrace = false;
   var waitingForClick = #if html5 true #else false #end;
 
-  public function new() {
+  public function new(?profileStore: Store) {
     super();
+    this.profileStore = profileStore;
     if (stage != null)
       initialize();
     else
@@ -56,7 +59,7 @@ class Main extends Sprite {
     canvas.addChild(cutscene);
     canvas.addChild(overlay);
     audio = new AudioHost();
-    menu = new MenuModel(FileStore.create(), startLevel, replayIntro, quit);
+    menu = new MenuModel(profileStore == null ? FileStore.create() : profileStore, startLevel, replayIntro, quit);
     stage.window.onClose.add(stopMedia);
     stage.addEventListener(Event.RESIZE, _ -> resize());
     stage.addEventListener(MouseEvent.MOUSE_UP, mouseUp);

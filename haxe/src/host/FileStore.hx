@@ -3,9 +3,9 @@ package host;
 import game.MenuModel.Store;
 
 class FileStore {
-  public static function create(): Store {
+  public static function create(?nativeDirectory: String): Store {
     #if sys
-    var root = haxe.io.Path.join([lime.system.System.applicationStorageDirectory, "soncin-haxe"]);
+    var root = nativeDirectory ?? haxe.io.Path.join([lime.system.System.applicationStorageDirectory, "soncin-haxe"]);
     return {
       read: name -> {
         try {
