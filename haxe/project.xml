@@ -11,4 +11,5 @@
     <assets path="assets/audio" include="*.mp3" type="music" if="html5" />
     <assets path="assets/fonts" include="*.ttf" type="font" />
     <assets path="assets/fonts" include="OFL.txt" type="text" />
+    <assets path="../source-assets/video" rename="assets/video" include="mmjen.mp4|mavijen.mp4|jen.mp4|dus.mp4|win01.mp4" type="binary" embed="false" unless="hlc" />
 </project>
