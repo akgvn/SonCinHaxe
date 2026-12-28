@@ -11,7 +11,7 @@ Play all seven districts: Adalar, Sarayburnu, Surlar, Galata, Çamlıca, Levent,
 - Select **Başlat**, then **Oyna** (or press Enter twice from the main menu).
 - Release **↑**, **←**, or **↓** to jump. Adalar's lit arrows show which moves are legal; the animation also determines when a move is accepted. **Space** uses a shield, **P** pauses, **S** toggles music, and **Esc** opens the exit prompt. **F3** shows the Director Score frame, cel, post, and input state for side-by-side comparisons.
 - **Uzman** carries remaining lives into the next district. From Galata onward, the laugh toggle skips the fall cutscene for 3,000 points at the start of that district. Finish Taksim with a qualifying total to enter the top ten.
-- Double-click a player's name in the profile list to rename it. Saves are separate from LÖVE: the native build uses `menu-players.tsv` under Lime's per-user application storage directory in `soncin-haxe/`; the HTML5 build uses local storage on its current origin.
+- Double-click a player's name in the profile list to rename it. The native build saves to `menu-players.tsv` under Lime's per-user application storage directory in `soncin-haxe/`; the HTML5 build uses local storage on its current origin.
 
 ## Build
 
