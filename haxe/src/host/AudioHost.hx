@@ -6,18 +6,24 @@ import openfl.media.SoundChannel;
 import openfl.utils.Assets;
 
 class AudioHost {
-  static final cueChannels = ["zip4" => 1, "hey" => 1, "nokey" => 2, "zip2" => 2, "kalkanses" => 3];
+  static final cueChannels = [
+    "zip4" => 1,
+    "hey" => 1,
+    "nokey" => 2,
+    "zip2" => 2,
+    "kalkanses" => 3,
+    "teneke" => 5
+  ];
+  static inline var extension = #if html5 ".mp3" #else ".ogg" #end;
 
   final cues: Map<String, Sound> = [];
   final channels: Map<Int, SoundChannel> = [];
   final menuMusic: Sound;
-  final levelMusic: Sound;
+  var levelMusic: Sound;
   var musicChannel: SoundChannel;
 
   public function new() {
-    var extension = #if html5 ".mp3" #else ".ogg" #end;
     menuMusic = Assets.getMusic("assets/audio/18" + extension);
-    levelMusic = Assets.getMusic("assets/audio/level1" + extension);
     for (name in cueChannels.keys())
       cues.set(name, Assets.getSound("assets/audio/" + name + ".wav"));
   }
@@ -39,6 +45,11 @@ class AudioHost {
 
   public function playMenu(): Void
     playMusic(menuMusic);
+
+  public function prepareLevel(number: Int): Void {
+    stopMusic();
+    levelMusic = Assets.getMusic('assets/audio/level$number' + extension);
+  }
 
   public function stopMusic(): Void {
     if (musicChannel != null)

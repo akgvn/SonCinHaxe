@@ -90,7 +90,7 @@ class Main extends Sprite {
 
   function startLevel(player: Player): Void {
     cutscene.stop();
-    audio.stopMusic();
+    audio.prepareLevel(player.nextLevel);
     level = new Level(player.nextLevel, player.mode, player.name, playEvent, () -> cutscene.isPlaying, {lives: player.lives});
     Mouse.hide();
   }

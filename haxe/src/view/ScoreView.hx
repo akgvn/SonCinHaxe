@@ -48,6 +48,7 @@ class ScoreView extends Sprite {
     }
     var slot = slots[used++];
     slot.visible = true;
+    slot.x = slot.y = slot.rotation = 0;
     slot.graphics.clear();
     if (slot.bitmap != null)
       slot.bitmap.visible = false;
@@ -56,7 +57,8 @@ class ScoreView extends Sprite {
     return slot;
   }
 
-  function bitmap(castName: String, member: Int, x: Float, y: Float, regX = 0, regY = 0, alpha = 1.0, width: Null<Int> = null, height: Null<Int> = null): Void {
+  function bitmap(castName: String, member: Int, x: Float, y: Float, regX = 0, regY = 0, alpha = 1.0, width: Null<Int> = null, height: Null<Int> = null,
+      rotation = 0): Void {
     var key = 'assets/casts/$castName/$member.png';
     var data = artCache.get(key);
     if (data == null) {
@@ -66,6 +68,9 @@ class ScoreView extends Sprite {
       artCache.set(key, data);
     }
     var slot = nextSlot();
+    slot.x = x;
+    slot.y = y;
+    slot.rotation = rotation;
     if (slot.bitmap == null) {
       slot.bitmap = new Bitmap(null, null, true);
       slot.addChild(slot.bitmap);
@@ -77,8 +82,8 @@ class ScoreView extends Sprite {
     image.alpha = alpha;
     image.scaleX = width == null ? 1 : width / data.width;
     image.scaleY = height == null ? 1 : height / data.height;
-    image.x = x - regX * image.scaleX;
-    image.y = y - regY * image.scaleY;
+    image.x = -regX * image.scaleX;
+    image.y = -regY * image.scaleY;
   }
 
   public function box(x: Float, y: Float, width: Float, height: Float, color: Int, alpha: Float, radius = 0): Void {

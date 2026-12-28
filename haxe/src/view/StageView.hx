@@ -41,13 +41,24 @@ class StageView extends ScoreView {
     [-42, 206],
     [-36, 114]
   ];
+  // Members.csv registration points: far backdrop, near backdrop, intact post, weak post.
+  static final anchors = [
+    [[0, 326], [0, 216], [39, 138], [44, 136]],
+    [[-5, 439], [0, 156], [25, 137], [25, 206]],
+    [[0, 293], [1, 252], [45, 139], [46, 144]],
+    [[0, 425], [-1, 290], [43, 138], [60, 155]],
+    [[0, 434], [1, 398], [54, 140], [60, 140]],
+    [[0, 395], [0, 289], [45, 148], [16, 139]],
+    [[0, 440], [1, 433], [93, 145], [86, 148]]
+  ];
 
   public function draw(level: Level): Void {
     begin();
+    var castName = "lev" + level.number;
     if (level.frame <= 6)
-      bitmap("lev1", 161, 400, 300, 400, 300);
+      bitmap(castName, 161, 400, 300, 400, 300);
     else if (level.frame < 67)
-      playfield(level);
+      playfield(level, castName);
     end();
   }
 
@@ -60,14 +71,20 @@ class StageView extends ScoreView {
       overlay.text("Duraklatıldı", 0, 280, 800, 35, CENTER);
   }
 
-  function playfield(level: Level): Void {
-    bitmap("levshr", 1, 400, 300, 400, 300);
+  function playfield(level: Level, castName: String): Void {
+    var registrations = anchors[level.number - 1];
+    var farAnchor = registrations[0];
+    var nearAnchor = registrations[1];
+    var normal = registrations[2];
+    var weak = registrations[3];
+    if (level.number != 7)
+      bitmap("levshr", 1, 400, 300, 400, 300);
     var far = level.backdrops[0];
     var near = level.backdrops[1];
-    bitmap("lev1", 7, far.x, 523, 0, 326);
-    bitmap("lev1", 7, far.secondX, 523, 0, 326);
-    bitmap("lev1", 3, near.x, 521, 0, 216);
-    bitmap("lev1", 3, near.secondX, 521, 0, 216);
+    bitmap(castName, 7, far.x, 523, farAnchor[0], farAnchor[1]);
+    bitmap(castName, 7, far.secondX, 523, farAnchor[0], farAnchor[1]);
+    bitmap(castName, 3, near.x, 521, nearAnchor[0], nearAnchor[1]);
+    bitmap(castName, 3, near.secondX, 521, nearAnchor[0], nearAnchor[1]);
 
     var falling = level.falling;
     if (falling != null) {
@@ -87,13 +104,13 @@ class StageView extends ScoreView {
       if (platform.finish)
         bitmap("levshr", 41, platform.x, platform.y, 63, 366);
       else if (platform.weak)
-        bitmap("lev1", 42, platform.x, platform.y, 44, 136);
+        bitmap(castName, 42, platform.x, platform.y, weak[0], weak[1]);
       else
-        bitmap("lev1", 41, platform.x, platform.y, 39, 138);
+        bitmap(castName, 41, platform.x, platform.y, normal[0], normal[1]);
     }
 
-    bitmap("lev1", 112, 400, 300, 399, -218);
-    bitmap("lev1", 117, 92, 559, 63, 24);
+    bitmap(castName, 112, 400, 300, 399, -218);
+    bitmap(castName, 117, 92, 559, 63, 24);
     var percent = level.currentBaba / level.posts.length * 100;
     var visibleWidth = 126 * (percent + 1) / 100;
     box(155 - visibleWidth, 535, visibleWidth, 48, 0x000000, 0.75);
@@ -101,14 +118,19 @@ class StageView extends ScoreView {
     text(level.playerName, 626, 541, 150, 22, CENTER);
     text('${level.currentBaba} / ${level.posts.length}', 31, 545, 114, 16, CENTER);
 
-    var moves = level.idlex();
-    bitmap("lev1", 113, 402, 430, 385, 283, moves.indexOf("U") >= 0 || moves.indexOf("J") >= 0 ? 1 : 0.4);
-    bitmap("lev1", 114, 398, 430, 326, 283, moves.indexOf("L") >= 0 ? 1 : 0.4);
-    bitmap("lev1", 115, 396, 431, 264, 283, moves.indexOf("D") >= 0 ? 1 : 0.4);
+    var tutorial = level.number == 1;
+    if (tutorial) {
+      var moves = level.idlex();
+      bitmap(castName, 113, 402, 430, 385, 283, moves.indexOf("U") >= 0 || moves.indexOf("J") >= 0 ? 1 : 0.4);
+      bitmap(castName, 114, 398, 430, 326, 283, moves.indexOf("L") >= 0 ? 1 : 0.4);
+      bitmap(castName, 115, 396, 431, 264, 283, moves.indexOf("D") >= 0 ? 1 : 0.4);
+    }
     for (i in 0...level.kackalkan)
-      bitmap("levshr", 78, 401 + i * 55, 318, 387, 224);
+      bitmap("levshr", 78, (tutorial ? 401 : 400) + i * 55, tutorial ? 318 : 302, 387, 224);
     if (level.expert)
       for (i in 0...level.canlar)
         bitmap("levshr", 48, 36 + i * 55, 38, 23, 23);
+    if (level.soda.visible)
+      bitmap("levshr", 325, level.soda.x, 270, 75, 63, 1, null, null, level.soda.rotation);
   }
 }

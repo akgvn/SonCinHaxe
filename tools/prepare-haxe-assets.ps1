@@ -14,11 +14,12 @@ $fonts = Join-Path $assets 'fonts'
 if ($LASTEXITCODE -ne 0) { throw 'Cast preparation failed. Run npm ci --prefix tools/matte-baker first.' }
 
 New-Item -ItemType Directory -Force -Path $audio, $fonts | Out-Null
-$cues = @{zip4 = 62; nokey = 63; zip2 = 65; hey = 66; kalkanses = 71}
+$cues = @{zip4 = 62; nokey = 63; zip2 = 65; hey = 66; kalkanses = 71; teneke = 72}
 foreach ($cue in $cues.Keys) {
     Copy-Item -LiteralPath (Join-Path $cast "levshr/$($cues[$cue]).wav") -Destination (Join-Path $audio "$cue.wav")
 }
-foreach ($track in '18', 'level1') {
+$tracks = @('18') + @(1..7 | ForEach-Object { "level$_" })
+foreach ($track in $tracks) {
     $inputFile = Join-Path $media "$track.wav"
     & ffmpeg -hide_banner -loglevel error -y -i $inputFile -c:a libmp3lame -q:a 4 (Join-Path $audio "$track.mp3")
     if ($LASTEXITCODE -ne 0) { throw "MP3 conversion failed: $inputFile" }
