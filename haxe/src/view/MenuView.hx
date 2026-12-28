@@ -67,11 +67,11 @@ class MenuView extends ScoreView {
           art(hover == "play" ? 30 : 29, 6, 376);
         art(hover == "back" ? 40 : 39, 103, 376);
         art(hover == "restart" ? 187 : 186, 21, 433);
-        if (player.nextLevel == 1 || player.mode == "caylak")
-          art(player.mode == "caylak" ? 181 : 182, 288, 73);
-        if (player.nextLevel == 1 || player.mode == "uzman")
-          art(player.mode == "uzman" ? 183 : 184, 391, 73);
-        if (player.mode == "uzman")
+        if (player.nextLevel == 1 || player.mode == Novice)
+          art(player.mode == Novice ? 181 : 182, 288, 73);
+        if (player.nextLevel == 1 || player.mode == Expert)
+          art(player.mode == Expert ? 183 : 184, 391, 73);
+        if (player.mode == Expert)
           for (i in 0...player.lives)
             art(140, 698 - i * 60, 16);
         if (menu.canSkipLaugh())
@@ -101,7 +101,7 @@ class MenuView extends ScoreView {
           art(211, 242 - i * 37, 480);
         if (menu.result.flawlessBonus > 0) {
           art(301, 407, 191);
-          if (player.mode == "uzman")
+          if (player.mode == Expert)
             art(303, 475, 262);
           else
             art(302, 476, 259);

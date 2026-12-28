@@ -1,4 +1,6 @@
+import game.GameKey;
 import game.Level;
+import game.LevelEvent;
 import game.MenuModel;
 import game.MenuModel.Player;
 import haxe.Timer;
@@ -95,14 +97,16 @@ class Main extends Sprite {
     Mouse.hide();
   }
 
-  function playEvent(kind: String, value: String): Void {
-    switch (kind) {
-      case "video":
-        cutscene.playNew(value);
-      case "stopVideo":
+  function playEvent(event: LevelEvent): Void {
+    switch (event) {
+      case Video(name):
+        cutscene.playNew(name);
+      case StopVideo:
         cutscene.stop();
-      default:
-        audio.playEvent(kind, value);
+      case Cue(sound):
+        audio.playCue(sound);
+      case Music(command):
+        audio.playLevelMusic(command);
     }
   }
 
@@ -229,42 +233,42 @@ class Main extends Sprite {
   }
 
   function keyUp(event: KeyboardEvent): Void {
-    var key = switch (event.keyCode) {
-      case Keyboard.F3: "f3";
-      case Keyboard.ESCAPE: "escape";
-      case Keyboard.ENTER: "return";
-      case Keyboard.BACKSPACE: "backspace";
-      case Keyboard.UP: "up";
-      case Keyboard.LEFT: "left";
-      case Keyboard.DOWN: "down";
-      case Keyboard.SPACE: "space";
-      case Keyboard.P: "p";
-      case Keyboard.S: "s";
-      case Keyboard.Y: "y";
-      case Keyboard.N: "n";
+    var key: GameKey = switch (event.keyCode) {
+      case Keyboard.F3: F3;
+      case Keyboard.ESCAPE: Escape;
+      case Keyboard.ENTER: Enter;
+      case Keyboard.BACKSPACE: Backspace;
+      case Keyboard.UP: Up;
+      case Keyboard.LEFT: Left;
+      case Keyboard.DOWN: Down;
+      case Keyboard.SPACE: Space;
+      case Keyboard.P: P;
+      case Keyboard.S: S;
+      case Keyboard.Y: Y;
+      case Keyboard.N: N;
       default: return;
     };
-    if (key == "f3") {
+    if (key == F3) {
       showTrace = !showTrace;
     } else if (waitingForClick) {
-      if (key == "return")
+      if (key == Enter)
         replayIntro();
     } else if (confirmExit) {
-      if (key == "escape" || key == "n") {
+      if (key == Escape || key == N) {
         confirmExit = false;
         cutscene.resume();
-      } else if (key == "return" || key == "y") {
+      } else if (key == Enter || key == Y) {
         confirmExit = false;
         cutscene.stop();
         level.abort();
       }
     } else if (introIndex >= 0) {
-      if (key == "escape" || key == "return")
+      if (key == Escape || key == Enter)
         finishIntro();
     } else if (level == null) {
       menu.keyUp(key);
       syncTextInput();
-    } else if (key == "escape") {
+    } else if (key == Escape) {
       cutscene.pause();
       confirmExit = true;
     } else {

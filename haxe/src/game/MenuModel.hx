@@ -12,12 +12,12 @@ typedef Player = {
   var name: String;
   var nextLevel: Int;
   var lives: Int;
-  var mode: String;
+  var mode: Difficulty;
   var scores: Map<Int, Int>;
 }
 
 typedef ScoreEntry = {name: String, points: Int}
-typedef LevelResultData = {number: Int, bonus: Int, canlar: Int, result: String, flawlessBonus: Int}
+typedef LevelResultData = {number: Int, bonus: Int, canlar: Int, result: LevelOutcome, flawlessBonus: Int}
 
 class MenuButton {
   public final action: String;
@@ -121,7 +121,7 @@ class MenuModel {
     this.replayIntro = replayIntro;
     this.quit = quit;
     for (i in 1...7)
-      players.push(profile(i, "caylak"));
+      players.push(profile(i, Novice));
     var contents = store.read(savePath);
     if (contents == null)
       return;
@@ -136,7 +136,7 @@ class MenuModel {
           var name = decode(columns[2]);
           if (name != null)
             player.name = name;
-          player.mode = columns[3] == "uzman" ? "uzman" : "caylak";
+          player.mode = columns[3] == "uzman" ? Expert : Novice;
           var next = integer(columns[4]);
           var lives = integer(columns[5]);
           player.nextLevel = next == null ? 1 : Std.int(Math.max(1, Math.min(8, next)));
@@ -157,7 +157,7 @@ class MenuModel {
     }
   }
 
-  static function profile(index: Int, mode: String): Player
+  static function profile(index: Int, mode: Difficulty): Player
     return {
       name: "Oyuncu " + index,
       nextLevel: 1,
@@ -195,11 +195,12 @@ class MenuModel {
     var lines = ["selected\t" + selected];
     for (index in 1...7) {
       var entry = players.get(index);
+      var mode = entry.mode == Expert ? "uzman" : "caylak";
       var row = [
         "player",
         Std.string(index),
         encode(entry.name),
-        entry.mode,
+        mode,
         Std.string(entry.nextLevel),
         Std.string(entry.lives)
       ];
@@ -250,7 +251,7 @@ class MenuModel {
 
   public function canPlay(): Bool {
     var entry = player();
-    return entry.nextLevel <= Courses.count && (entry.mode != "uzman" || entry.lives > 0);
+    return entry.nextLevel <= Courses.count && (entry.mode != Expert || entry.lives > 0);
   }
 
   public function canSkipLaugh(): Bool
@@ -266,8 +267,8 @@ class MenuModel {
         var action = button.action;
         if (button.contains(x, y)
           && (action != "play" || canPlay())
-          && (action != "expert" || entry.nextLevel == 1 || entry.mode == "uzman")
-          && (action != "novice" || entry.nextLevel == 1 || entry.mode == "caylak"))
+          && (action != "expert" || entry.nextLevel == 1 || entry.mode == Expert)
+          && (action != "novice" || entry.nextLevel == 1 || entry.mode == Novice))
           return button;
       }
       if (screen == "start") {
@@ -323,13 +324,13 @@ class MenuModel {
           launch(entry, skipLaugh);
       case "novice", "expert":
         if (entry.nextLevel == 1) {
-          entry.mode = action == "expert" ? "uzman" : "caylak";
+          entry.mode = action == "expert" ? Expert : Novice;
           save();
         }
       case "laugh":
         skipLaugh = !skipLaugh;
       case "restart", "erase":
-        var reset = profile(selected, action == "restart" ? entry.mode : "caylak");
+        var reset = profile(selected, action == "restart" ? entry.mode : Novice);
         entry.name = action == "restart" ? entry.name : reset.name;
         entry.mode = reset.mode;
         entry.nextLevel = reset.nextLevel;
@@ -383,30 +384,30 @@ class MenuModel {
       input = next;
   }
 
-  public function keyUp(key: String): Void {
+  public function keyUp(key: GameKey): Void {
     if (acceptsText()) {
       switch (key) {
-        case "backspace":
+        case Backspace:
           input = Utf8Util.backspaceSlice(input);
-        case "return":
+        case Enter:
           if (screen == "name")
             recordScore();
           else
             commitName();
-        case "escape":
+        case Escape:
           if (screen == "name")
             go("start");
           else
             editing = false;
         default:
       }
-    } else if (key == "return" && screen == "main")
+    } else if (key == Enter && screen == "main")
       go("start");
-    else if (key == "return" && screen == "start")
+    else if (key == Enter && screen == "start")
       act("play");
-    else if (key == "escape" && screen == "main")
+    else if (key == Escape && screen == "main")
       quit();
-    else if (key == "escape" && screen != "result" && screen != "gameOver" && screen != "news")
+    else if (key == Escape && screen != "result" && screen != "gameOver" && screen != "news")
       go("main");
   }
 
@@ -414,7 +415,7 @@ class MenuModel {
     var entry = player();
     result = level;
     entry.scores.set(level.number, level.bonus);
-    if (level.result == "clear") {
+    if (level.result == Clear) {
       entry.nextLevel = level.number + 1;
       entry.lives = level.canlar;
       go("result");

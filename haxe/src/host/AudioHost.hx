@@ -1,22 +1,24 @@
 package host;
 
+import game.LevelEvent.MusicCommand;
+import game.LevelEvent.SoundCue;
 import openfl.events.Event;
 import openfl.media.Sound;
 import openfl.media.SoundChannel;
 import openfl.utils.Assets;
 
 class AudioHost {
-  static final cueChannels = [
-    "zip4" => 1,
-    "hey" => 1,
-    "nokey" => 2,
-    "zip2" => 2,
-    "kalkanses" => 3,
-    "teneke" => 5
+  static final cueChannels: Map<SoundCue, Int> = [
+    SoundCue.JumpCycle => 1,
+    SoundCue.Fall => 1,
+    SoundCue.RejectedInput => 2,
+    SoundCue.Jump => 2,
+    SoundCue.Shield => 3,
+    SoundCue.Soda => 5
   ];
   static inline var extension = #if html5 ".mp3" #else ".ogg" #end;
 
-  final cues: Map<String, Sound> = [];
+  final cues: Map<SoundCue, Sound> = [];
   final channels: Map<Int, SoundChannel> = [];
   final menuMusic: Sound;
   var levelMusic: Sound;
@@ -24,8 +26,8 @@ class AudioHost {
 
   public function new() {
     menuMusic = Assets.getMusic("assets/audio/18" + extension);
-    for (name in cueChannels.keys())
-      cues.set(name, Assets.getSound("assets/audio/" + name + ".wav"));
+    for (cue in cueChannels.keys())
+      cues.set(cue, Assets.getSound("assets/audio/" + cue.assetName() + ".wav"));
   }
 
   function playMusic(track: Sound): Void {
@@ -69,24 +71,22 @@ class AudioHost {
     channels.clear();
   }
 
-  public function playEvent(kind: String, value: String): Void {
-    switch (kind) {
-      case "music":
-        if (value == "stop" || value == "restart")
-          stopMusic();
-        if (value != "stop")
-          playMusic(levelMusic);
-      case "cue":
-        var index = cueChannels.get(value);
-        var previous = channels.get(index);
-        if (previous != null)
-          previous.stop();
-        var channel = cues.get(value).play();
-        if (channel == null)
-          channels.remove(index);
-        else
-          channels.set(index, channel);
-      default:
-    }
+  public function playLevelMusic(command: MusicCommand): Void {
+    if (command == Stop || command == Restart)
+      stopMusic();
+    if (command != Stop)
+      playMusic(levelMusic);
+  }
+
+  public function playCue(cue: SoundCue): Void {
+    var index = cueChannels.get(cue);
+    var previous = channels.get(index);
+    if (previous != null)
+      previous.stop();
+    var channel = cues.get(cue).play();
+    if (channel == null)
+      channels.remove(index);
+    else
+      channels.set(index, channel);
   }
 }

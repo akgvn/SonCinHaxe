@@ -1,16 +1,18 @@
 import game.Level;
+import game.LevelEvent;
+import game.LevelOutcome;
 import utest.Assert;
 
 class Level1Test extends utest.Test {
   static inline var dt = 1 / 60;
 
-  var events: Array<String>;
+  var events: Array<LevelEvent>;
   var playing: Bool;
 
-  function run(mode = "caylak"): Level {
+  function run(mode: game.Difficulty = Novice): Level {
     events = [];
     playing = false;
-    return new Level(1, mode, "Test", (kind, value) -> events.push(kind + ":" + value), () -> playing);
+    return new Level(1, mode, "Test", event -> events.push(event), () -> playing);
   }
 
   function untilState(level: Level, predicate: Level -> Bool): Void {
@@ -31,44 +33,44 @@ class Level1Test extends utest.Test {
     Assert.equals("JL", level.idlex());
     Assert.equals(227, level.cinY);
     untilState(level, run -> run.cel == 28);
-    level.keyUp("left");
-    Assert.equals("cue:nokey", events[events.length - 1]);
+    level.keyUp(Left);
+    Assert.isTrue(Type.enumEq(Cue(RejectedInput), events[events.length - 1]));
     Assert.equals(0, level.falls);
     var score = level.bonus;
-    level.keyUp("p");
+    level.keyUp(P);
     level.update(0.5);
     Assert.equals(28, level.cel);
     Assert.equals(score, level.bonus);
-    level.keyUp("p");
+    level.keyUp(P);
     untilState(level, ready);
     score = level.bonus;
-    level.keyUp("down");
+    level.keyUp(Down);
     Assert.equals(22, level.frame);
     Assert.equals(4, level.canlar);
     Assert.equals(score, level.bonus);
     untilState(level, run -> run.frame == 32);
-    Assert.contains("video:dus", events);
+    Assert.isTrue(Lambda.exists(events, event -> Type.enumEq(Video("dus"), event)));
     playing = true;
     level.update(0.5);
     Assert.equals(32, level.frame);
     Assert.equals(score, level.bonus);
     playing = false;
     untilState(level, run -> run.frame == 12);
-    Assert.contains("stopVideo:null", events);
+    Assert.contains(StopVideo, events);
     Assert.equals(2, level.currentBaba);
     Assert.equals(score - 500, level.bonus);
     untilState(level, ready);
-    level.keyUp("space");
+    level.keyUp(Space);
     Assert.equals(4, level.kackalkan);
     Assert.notNull(level.shieldAt);
-    level.keyUp("up");
+    level.keyUp(Up);
     untilState(level, run -> run.currentBaba == 4);
     Assert.equals(-316, level.backdrops[0].x);
     Assert.equals(-295, level.backdrops[1].x);
   }
 
   function testWeakPostAndExpertGameOver(): Void {
-    var level = run("uzman");
+    var level = run(Expert);
     untilState(level, ready);
     level.currentBaba = 17;
     level.cel = 24;
@@ -84,9 +86,9 @@ class Level1Test extends utest.Test {
     Assert.equals(19, level.currentBaba);
     untilState(level, ready);
     Assert.equals("J", level.idlex());
-    level.keyUp("down");
+    level.keyUp(Down);
     untilState(level, run -> run.result != null);
-    Assert.equals("gameOver", level.result);
+    Assert.equals(LevelOutcome.GameOver, level.result);
     Assert.equals(265, level.frame);
     Assert.equals(0, level.canlar);
   }
@@ -98,21 +100,21 @@ class Level1Test extends utest.Test {
       if (level.frame >= 67)
         break;
       var moves = level.idlex();
-      var key = if (moves.indexOf("U") >= 0) "up" else if (moves.indexOf("L") >= 0) "left" else if (moves.indexOf("J") >= 0) "up" else
-        if (moves.indexOf("D") >= 0) "down" else throw 'No legal move at post ${level.currentBaba}';
+      var key: game.GameKey = if (moves.indexOf("U") >= 0) Up else if (moves.indexOf("L") >= 0) Left else if (moves.indexOf("J") >= 0) Up else
+        if (moves.indexOf("D") >= 0) Down else throw 'No legal move at post ${level.currentBaba}';
       level.keyUp(key);
       untilState(level, run -> run.jump == null);
     }
     untilState(level, run -> run.frame == 73);
-    Assert.contains("video:win01", events);
+    Assert.isTrue(Lambda.exists(events, event -> Type.enumEq(Video("win01"), event)));
     playing = true;
     level.update(0.5);
     Assert.equals(73, level.frame);
     Assert.isNull(level.result);
     playing = false;
     untilState(level, run -> run.result != null);
-    Assert.equals("stopVideo:null", events[events.length - 1]);
-    Assert.equals("clear", level.result);
+    Assert.equals(LevelEvent.StopVideo, events[events.length - 1]);
+    Assert.equals(LevelOutcome.Clear, level.result);
     Assert.equals(210, level.frame);
     Assert.equals(50, level.currentBaba);
     Assert.equals(0, level.falls);
@@ -123,7 +125,7 @@ class Level1Test extends utest.Test {
     var level = run();
     untilState(level, ready);
     level.shieldAt = 0.0;
-    level.keyUp("space");
+    level.keyUp(Space);
     Assert.equals(5, level.kackalkan);
     untilState(level, run -> run.shieldAt == null);
     level.abort();

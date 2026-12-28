@@ -1,6 +1,8 @@
 package game;
 
 import game.Courses.Post;
+import game.LevelEvent.MusicCommand;
+import game.LevelEvent.SoundCue;
 
 typedef Backdrop = {
   var x: Int;
@@ -96,7 +98,7 @@ class Level {
   public final expert: Bool;
   public final playerName: String;
 
-  final emit: String -> String -> Void;
+  final emit: LevelEvent -> Void;
   final videoPlaying: Void -> Bool;
 
   public final posts: OneBasedArray<Post>;
@@ -135,12 +137,12 @@ class Level {
   public var paused = false;
   public var musicDisabled = false;
   public var tusenable = false;
-  public var result: Null<String>;
+  public var result: Null<LevelOutcome>;
   public var flawlessBonus = 0;
 
-  public function new(number: Int, mode: String, playerName: String, emit: String -> String -> Void, videoPlaying: Void -> Bool, ?options: LevelOptions) {
+  public function new(number: Int, mode: Difficulty, playerName: String, emit: LevelEvent -> Void, videoPlaying: Void -> Bool, ?options: LevelOptions) {
     this.number = number;
-    expert = mode == "uzman";
+    expert = mode == Expert;
     this.playerName = playerName;
     this.emit = emit;
     this.videoPlaying = videoPlaying;
@@ -194,11 +196,11 @@ class Level {
     this.frame = frame;
     switch (frame) {
       case 27, 52:
-        emit("video", "dus");
+        emit(Video("dus"));
       case 70:
-        emit("video", "win" + StringTools.lpad(Std.string(number), "0", 2));
+        emit(Video("win" + StringTools.lpad(Std.string(number), "0", 2)));
       case 35, 58, 75:
-        emit("stopVideo", null);
+        emit(StopVideo);
       default:
     }
   }
@@ -208,7 +210,7 @@ class Level {
     tusenable = false;
     canlar--;
     falls++;
-    emit("cue", "hey");
+    emit(Cue(Fall));
     go(frame);
     var height = posts.get(currentBaba).height;
     // Lingo only defines fya for intact heights 1–3.
@@ -221,7 +223,7 @@ class Level {
       fy: cinY - fallY[0] + heightCorrection
     };
     if (frame == 22 && !musicDisabled)
-      emit("music", "restart");
+      emit(Music(Restart));
   }
 
   function stepFall(): Void {
@@ -242,7 +244,7 @@ class Level {
     cel++;
     if (cel > 37) {
       cel = 21;
-      emit("cue", "zip4");
+      emit(Cue(JumpCycle));
     }
     if (shieldAt != null && clock - shieldAt > 100 * directorTick)
       shieldAt = null;
@@ -263,7 +265,7 @@ class Level {
         return;
       soda.active = true;
       soda.lastSpawn = currentBaba;
-      emit("cue", "teneke");
+      emit(Cue(Soda));
     }
     var hit = soda.x >= cinX && shieldAt == null;
     if (hit || soda.loc > 800) {
@@ -319,38 +321,38 @@ class Level {
     }
   }
 
-  public function keyUp(key: String): Void {
+  public function keyUp(key: GameKey): Void {
     if (result != null)
       return;
-    if (key == "p") {
+    if (key == P) {
       paused = !paused;
       return;
-    } else if (key == "s") {
+    } else if (key == S) {
       musicDisabled = !musicDisabled;
-      emit("music", musicDisabled ? "stop" : "resume");
+      emit(Music(musicDisabled ? Stop : Resume));
       return;
     }
     if (paused || frame != 16 || jump != null)
       return;
-    if (key == "space" && shieldAt == null && kackalkan > 0) {
+    if (key == Space && shieldAt == null && kackalkan > 0) {
       kackalkan--;
       shieldAt = clock;
-      emit("cue", "kalkanses");
+      emit(Cue(Shield));
       return;
     }
     var direction = switch (key) {
-      case "up": "U";
-      case "left": "L";
-      case "down": "D";
+      case Up: "U";
+      case Left: "L";
+      case Down: "D";
       default: return;
     };
     if (!tusenable) {
-      emit("cue", "nokey");
+      emit(Cue(RejectedInput));
       return;
     }
     var rules = idlex();
     var distance = 0;
-    if (key == "up" && rules.indexOf("J") >= 0)
+    if (key == Up && rules.indexOf("J") >= 0)
       distance = 2;
     else if (rules.indexOf(direction) >= 0)
       distance = 1;
@@ -361,7 +363,7 @@ class Level {
         distance = 1;
       tusenable = false;
       jump = {distance: distance, steps: distance * 6};
-      emit("cue", "zip2");
+      emit(Cue(Jump));
     }
     pendingTime = 0;
   }
@@ -388,7 +390,7 @@ class Level {
     if (bonus > 0)
       bonus = 0;
     go(265);
-    result = "gameOver";
+    result = GameOver;
   }
 
   function exitFrame(): Void {
@@ -397,7 +399,7 @@ class Level {
       babalariDiz();
       positionCin();
       if (!musicDisabled)
-        emit("music", "restart");
+        emit(Music(Restart));
     } else if (frame == 12) {
       shieldAt = null;
       soda.active = soda.visible = false;
@@ -419,7 +421,7 @@ class Level {
       bonus -= dusmebonusu;
       if (expert && canlar == 0) {
         go(265);
-        result = "gameOver";
+        result = GameOver;
         return;
       }
     } else if (frame == 45 || frame == 64) {
@@ -429,7 +431,7 @@ class Level {
       go(210);
       flawlessBonus = falls == 0 ? (expert ? 3000 : 2000) : 0;
       bonus += flawlessBonus;
-      result = "clear";
+      result = Clear;
       return;
     }
     go(frame + 1);

@@ -1,4 +1,5 @@
 import game.MenuModel;
+import game.Difficulty;
 import utest.Assert;
 
 class MenuTest extends utest.Test {
@@ -19,17 +20,17 @@ class MenuTest extends utest.Test {
     Assert.equals(2, menu.selected);
     Assert.isTrue(menu.editing);
     menu.textInput("Çınar%Ş");
-    menu.keyUp("backspace");
-    menu.keyUp("return");
+    menu.keyUp(Backspace);
+    menu.keyUp(Enter);
     menu.mouseUp(72, 40, 3);
-    menu.keyUp("return");
+    menu.keyUp(Enter);
     menu.mouseUp(405, 80, 4);
-    Assert.equals("uzman", menu.player().mode);
-    menu.keyUp("return");
+    Assert.equals(Difficulty.Expert, menu.player().mode);
+    menu.keyUp(Enter);
     Assert.equals(1, launches);
     menu.complete({
       number: 1,
-      result: "clear",
+      result: Clear,
       bonus: 0,
       canlar: 2,
       flawlessBonus: 3000
@@ -40,7 +41,7 @@ class MenuTest extends utest.Test {
     menu.update(0.02);
     Assert.equals("start", menu.screen);
     Assert.isTrue(menu.canPlay());
-    menu.keyUp("return");
+    menu.keyUp(Enter);
     Assert.equals(2, launches);
     Assert.stringContains("Çınar%25", saved);
     menu = new MenuModel(store, (_, _) -> launches++, () -> {}, () -> {});
@@ -49,15 +50,15 @@ class MenuTest extends utest.Test {
     Assert.equals(2, menu.player().nextLevel);
     Assert.equals(2, menu.player().lives);
     Assert.isTrue(menu.player().scores.exists(1));
-    menu.keyUp("return");
+    menu.keyUp(Enter);
     menu.mouseUp(22, 440, 5);
     Assert.equals("Çınar%", menu.player().name);
-    Assert.equals("uzman", menu.player().mode);
+    Assert.equals(Difficulty.Expert, menu.player().mode);
     Assert.equals(5, menu.player().lives);
     Assert.isTrue(menu.canPlay());
     menu.complete({
       number: 1,
-      result: "gameOver",
+      result: GameOver,
       bonus: -99,
       canlar: 0,
       flawlessBonus: 0
@@ -78,29 +79,29 @@ class MenuTest extends utest.Test {
       lives = player.lives;
       skipped = skip;
     }, () -> {}, () -> {});
-    menu.keyUp("return");
+    menu.keyUp(Enter);
     Assert.isTrue(menu.canPlay());
     Assert.isFalse(menu.canSkipLaugh());
     menu.mouseUp(300, 90, 1);
-    Assert.equals("uzman", menu.player().mode);
-    menu.keyUp("return");
+    Assert.equals(Difficulty.Expert, menu.player().mode);
+    menu.keyUp(Enter);
     Assert.equals(2, launched);
     Assert.equals(3, lives);
     Assert.isFalse(skipped);
     menu.complete({
       number: 2,
-      result: "clear",
+      result: Clear,
       bonus: 0,
       canlar: 3,
       flawlessBonus: 0
     });
     menu.update(3);
     Assert.equals("start", menu.screen);
-    menu.keyUp("return");
+    menu.keyUp(Enter);
     Assert.equals(3, launched);
     menu.complete({
       number: 3,
-      result: "clear",
+      result: Clear,
       bonus: 7800,
       canlar: 2,
       flawlessBonus: 0
@@ -108,20 +109,20 @@ class MenuTest extends utest.Test {
     menu.update(3);
     Assert.equals("news", menu.screen);
     Assert.equals(249, menu.scoreFrame());
-    menu.keyUp("escape");
+    menu.keyUp(Escape);
     Assert.equals("news", menu.screen);
     menu.update(3);
     Assert.equals("start", menu.screen);
     Assert.isTrue(menu.canSkipLaugh());
     menu.mouseUp(680, 326, 2);
     Assert.isTrue(menu.skipLaugh);
-    menu.keyUp("return");
+    menu.keyUp(Enter);
     Assert.equals(4, launched);
     Assert.equals(2, lives);
     Assert.isTrue(skipped);
     menu.complete({
       number: 4,
-      result: "clear",
+      result: Clear,
       bonus: 0,
       canlar: 2,
       flawlessBonus: 0
@@ -132,7 +133,7 @@ class MenuTest extends utest.Test {
       menu.ranking.push({name: "Oyuncu", points: 1000 - i});
     menu.complete({
       number: 7,
-      result: "clear",
+      result: Clear,
       bonus: 6500,
       canlar: 2,
       flawlessBonus: 3000
@@ -143,7 +144,7 @@ class MenuTest extends utest.Test {
     Assert.equals("Çınar", menu.input);
     menu.textInput(" Ş");
     menu.textInput("X");
-    menu.keyUp("backspace");
+    menu.keyUp(Backspace);
     menu.mouseUp(50, 530, 3);
     Assert.equals("start", menu.screen);
     Assert.isFalse(menu.canPlay());
@@ -163,7 +164,7 @@ class MenuTest extends utest.Test {
       menu.ranking.push({name: "Oyuncu", points: 1000 - i});
     menu.complete({
       number: 7,
-      result: "clear",
+      result: Clear,
       bonus: 991,
       canlar: 5,
       flawlessBonus: 0
