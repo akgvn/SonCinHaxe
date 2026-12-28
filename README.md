@@ -1,60 +1,31 @@
 # Son Cin
 
-Son Cin is a Haxe/OpenFL port of [Varta Son Cin](https://archive.org/details/varta-son-cin), a Turkish platform game originally made in Macromedia Director. The port runs on Windows x64 and in modern web browsers without Director or QuickTime.
+[English](README-en.md)
 
-Jump from post to post across seven districts of Istanbul: Adalar, Sarayburnu, Surlar, Galata, Çamlıca, Levent, and Taksim. The port includes the original Turkish menus, district layouts, music and cutscenes, plus both difficulty modes, saved player profiles, and the campaign top ten.
+Macromedia Director ile geliştirilmiş, Varta için yapılan platform oyunu [Varta Son Cin](https://archive.org/details/varta-son-cin)'in Haxe/OpenFL uyarlaması. Küçük kuzenlerim benim küçükken oynadığım oyunları oynayabilsin diye üzerinde çalıştığım bir proje. Yaklaşık 3-4 sene önce orjinal oyun dosyalarından çizimleri, sesleri, videoları ve Lingo kodunu elde etmenin yolunu bulmuştum ancak Lingo koduyla uğraşmak veya Windows XP sanal makinesinde Director ile çalışmak çok zahmetli olduğu için "ScummVM desteği gelince bakarız artık" diyordum. LLM'ler çocukluğumda oynadığım pek bilinmeyen oyunları tekrar oynanır hale getirmek için güzel bahane oldu.
 
-## Playing
+Windows x64'te ve güncel web tarayıcılarında Director veya QuickTime gerektirmeden çalışır. Teknik olarak macOS ve Linux ile de çalışması lazım ancak test etmeye fırsatım olmadı.
 
-Choose **Başlat**, then **Oyna** to start or continue a campaign. Choose **Yeni Oyun** to reset the current profile’s campaign, or **Jenerik** to replay the intro.
+NOT: Oyun (henüz) orjinali ile birebir aynı değil. Lingo kodundan Director'ün yaptığı her şeyi çıkarmak mümkün değil, dolayısıyla biraz playtest ile çözülecek bir durum. Vakit oldukça güncellemeye çalışacağım.
 
-| Control | Action |
+Eğer oyunun orjinal yapımcıları bu projeyi silmemi isterse sileceğim, iletişime geçseniz yeter. Kar elde amacıyla yapılan bir proje değil.
+
+## Nasıl oynanır?
+
+Adalar, Sarayburnu, Surlar, Galata, Çamlıca, Levent ve Taksim olmak üzere İstanbul'un yedi bölgesinde direkten direğe atlayarak ilerleyin. Uyarlama, özgün Türkçe menüleri, parkurları, müzikleri ve ara videoları içerir. Her iki zorluk seviyesi, kayıtlı oyuncu profilleri ve en iyi 10 skor listesi de oyunda yer alır.
+
+Oyuna başlamak veya kaldığınız yerden devam etmek için **Başlat**, ardından **Oyna** seçeneğini seçin. **Yeni Oyun** etkin profilin ilerlemesini sıfırlar. Açılış videosunu yeniden izlemek için **Jenerik** seçeneğini seçin.
+
+| Tuş | İşlev |
 | --- | --- |
-| ↑, ←, ↓ | Jump on key release. The animation determines when a move is accepted; Adalar’s lit arrows show which moves are legal. |
-| Space | Use a shield. |
-| P | Pause. |
-| S | Toggle music. |
-| Esc | Open the exit prompt. |
+| ↑, ←, ↓ | Tuşu bırakınca zıplarsınız. Hamlenin ne zaman kabul edileceğini animasyon belirler. Adalar'da yanan oklar hangi yönlere zıplayabileceğinizi gösterir. |
+| Boşluk | Kalkan kullanır. |
+| P | Oyunu duraklatır. |
+| S | Müziği açar veya kapatır. |
+| Esc | Çıkış onayı penceresini açar. |
 
-Click or press **Esc** or **Enter** to skip the intro. In **Uzman** mode, remaining lives carry into the next district. Finish Taksim with a qualifying total to enter the top ten.
+Açılış videosunu geçmek için ekrana tıklayın ya da **Esc** veya **Enter** tuşuna basın. **Uzman** seviyesinde kalan canlar bir sonraki bölgeye aktarılır. Taksim'i yeterli toplam puanla bitirirseniz en iyi 10 skor listesine girersiniz.
 
-## Build and run
+## Kodu derleme ve çalıştırma
 
-The checkout contains the assets needed to build the port. On Windows, install [Haxe](https://haxe.org/download/) **4.3.7** and FFmpeg, then run these commands from the repository root in PowerShell:
-
-```powershell
-haxelib install lime 8.4.0
-haxelib install openfl 9.6.0
-haxelib install format 3.8.0
-.\tools\prepare-haxe-assets.ps1
-.\tools\package-haxe.ps1
-```
-
-Packaging creates these archives in `dist/`:
-
-- **Windows x64 — `SonCin-Windows-x64.zip`:** Extract the whole archive and run `SonCin.exe` from the extracted folder. This build uses HashLink **1.16.0**, bundled with Lime.
-- **HTML5 — `SonCin-HTML5.zip`:** Extract the archive and serve its contents over HTTP. Open the page and click **Başlat** to enable audio and video. You can also serve the unpackaged build directly from `haxe/export/html5/bin/`.
-
-For a Windows C++ build, install hxcpp (`haxelib install hxcpp`) and Visual Studio’s **Desktop development with C++** workload. Run `.\tools\package-haxe.ps1 -Target WindowsHxcpp` to create `dist/SonCin-Windows-x64-hxcpp.zip`.
-
-## Source and assets
-
-- [`haxe/src/game/`](haxe/src/game/) contains the platform-independent game rules, district layouts, and menu and profile models. [`haxe/src/Main.hx`](haxe/src/Main.hx) ties these together with the OpenFL views, media, and storage.
-- [`source-assets/`](source-assets/) contains the Director cast exports (including Lingo), original music WAVs, and 11 MP4 cutscenes. Asset preparation processes the sprites and music; the builds copy the MP4s as separate files. See [asset provenance](ASSET-PROVENANCE.md) for the source and conversion history.
-- The bundled Atkinson Hyperlegible font is licensed under the [SIL Open Font License](tools/fonts/OFL.txt).
-
-## Testing
-
-Install utest with `haxelib install utest 1.13.2`, then run `.\tools\test-haxe.ps1`. The tests cover gameplay and profile rules and compare all seven district layouts with the original Lingo exports. In-game, **F3** shows the Director Score frame, cel, post, and input state for side-by-side comparison with the original.
-
-The [campaign smoke test](haxe/tests/integration/CampaignSmoke.hx) plays through the campaign with real cutscenes and isolated saves. After preparing assets, run `.\tools\test-native-campaign.ps1` for HashLink or add `-Backend Hxcpp`.
-
-For HTML5, install the Haxe libraries used by Lime's local server:
-
-```powershell
-haxelib install hxp 1.3.2
-haxelib install crossbyte 1.2.0
-.\tools\test-html5-campaign.ps1
-```
-
-Open `http://127.0.0.1:8087/` and press **Enter** or click **Başlat** once to enable playback. Keep the tab visible until the page reports `pass` or `fail`. Use `-Port` to select a different port, and press Ctrl+C in the terminal to stop the server.
+Bunun için [İngilizce README-en.md](README-en.md) dosyasını okumanız gerek, kodu Lingo'dan Haxe'a LLM yardımı ile çevirdiğim için her şey zaten ingilizce.
