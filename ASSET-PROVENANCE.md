@@ -10,7 +10,8 @@ inputs to the Haxe/OpenFL port and references for the original Director behavior
   CSV metadata. Personal absolute paths in the CSVs were replaced with relative
   paths; the other exported content is unchanged.
 - [Application icon](source-assets/sc.ico): `sc.ico` from
-  `Son Cin v100 - Decompiled Director Files`.
+  `Son Cin v100 - Decompiled Director Files`. Asset preparation converts it to
+  `haxe/assets/icon.png` for the HTML5 favicon and native executable icon.
 - [Original music WAVs](source-assets/music/): `18.wav` and
   `level1.wav` through `level7.wav` from `Son Cin v100 - Decompiled Director Files`. The
   build prepares Ogg Vorbis for native and MP3 for HTML5 from these WAVs.

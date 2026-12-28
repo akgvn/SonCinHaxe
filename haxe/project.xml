@@ -5,6 +5,7 @@
         package="com.soncin.campaignsmoke" path="export/native-campaign-smoke" if="campaign_smoke" />
     <app path="export/html5-campaign-smoke" if="html5 &amp;&amp; campaign_smoke" />
     <window width="800" height="600" fps="60" hardware="true" vsync="true" resizable="true" background="#000000" />
+    <icon path="assets/icon.png" />
     <source path="src" />
     <source path="tests/integration" if="campaign_smoke" />
     <haxelib name="lime" version="8.4.0" />

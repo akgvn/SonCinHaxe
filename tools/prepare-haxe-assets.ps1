@@ -14,6 +14,9 @@ $fonts = Join-Path $assets 'fonts'
 if ($LASTEXITCODE -ne 0) { throw 'Cast preparation failed. See the Haxe output above.' }
 
 New-Item -ItemType Directory -Force -Path $audio, $fonts | Out-Null
+& haxe -cp $PSScriptRoot -lib format:3.8.0 --run ExtractIcon (Join-Path $source 'sc.ico') (Join-Path $assets 'icon.png')
+if ($LASTEXITCODE -ne 0) { throw 'Icon conversion failed: sc.ico' }
+
 $cues = @{zip4 = 62; nokey = 63; zip2 = 65; hey = 66; kalkanses = 71; teneke = 72}
 foreach ($cue in $cues.Keys) {
     Copy-Item -LiteralPath (Join-Path $cast "levshr/$($cues[$cue]).wav") -Destination (Join-Path $audio "$cue.wav")
