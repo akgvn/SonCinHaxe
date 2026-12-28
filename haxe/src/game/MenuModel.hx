@@ -76,7 +76,12 @@ class MenuModel {
   static final backButtons = [
     "rules" => new MenuButton("back", 683, 11, 93, 53),
     "scores" => new MenuButton("back", 20, 442, 93, 53),
-    "credits" => new MenuButton("back", 674, 542, 93, 53)
+    "credits" => new MenuButton("back", 674, 542, 93, 53),
+    "name" => new MenuButton("record", 42, 521, 95, 55)
+  ];
+  static final laughButtons = [
+    for (number in 4...Courses.count + 1)
+      number => new MenuButton("laugh", 652, levelRows[number - 1], 142, 59)
   ];
   static final frames = [
     "main" => 34,
@@ -87,11 +92,13 @@ class MenuModel {
     "start" => 184,
     "scores" => 194,
     "result" => 214,
+    "name" => 229,
+    "news" => 249,
     "gameOver" => 267
   ];
 
   final store: Store;
-  final launch: Player -> Void;
+  final launch: (Player, Bool) -> Void;
   final replayIntro: Void -> Void;
   final quit: Void -> Void;
 
@@ -103,11 +110,12 @@ class MenuModel {
   public var hover: Null<MenuButton>;
   public var editing(default, null) = false;
   public var input(default, null) = "";
+  public var skipLaugh(default, null) = false;
   public var result(default, null): LevelResultData;
 
   var lastClick: Null<{index: Int, time: Float}>;
 
-  public function new(store: Store, launch: Player -> Void, replayIntro: Void -> Void, quit: Void -> Void) {
+  public function new(store: Store, launch: (Player, Bool) -> Void, replayIntro: Void -> Void, quit: Void -> Void) {
     this.store = store;
     this.launch = launch;
     this.replayIntro = replayIntro;
@@ -220,6 +228,8 @@ class MenuModel {
     hover = null;
     lastClick = null;
     editing = false;
+    if (screen == "start")
+      skipLaugh = false;
   }
 
   public function scoreFrame(): Int {
@@ -243,6 +253,12 @@ class MenuModel {
     return entry.nextLevel <= Courses.count && (entry.mode != "uzman" || entry.lives > 0);
   }
 
+  public function canSkipLaugh(): Bool
+    return laughButtons.exists(player().nextLevel);
+
+  public function acceptsText(): Bool
+    return editing || screen == "name";
+
   public function hit(x: Float, y: Float): Null<MenuButton> {
     if (screen == "main" || screen == "start") {
       var entry = player();
@@ -253,6 +269,11 @@ class MenuModel {
           && (action != "expert" || entry.nextLevel == 1 || entry.mode == "uzman")
           && (action != "novice" || entry.nextLevel == 1 || entry.mode == "caylak"))
           return button;
+      }
+      if (screen == "start") {
+        var laugh = laughButtons.get(entry.nextLevel);
+        if (laugh != null && laugh.contains(x, y))
+          return laugh;
       }
     } else if (screen == "players") {
       if (continueButton.contains(x, y))
@@ -272,13 +293,26 @@ class MenuModel {
     return null;
   }
 
+  static function hasName(value: String): Bool
+    return ~/[^ \t\r\n\x0b\x0c]/.match(value);
+
   function commitName(): Void {
     if (!editing)
       return;
-    if (~/[^ \t\r\n\x0b\x0c]/.match(input))
+    if (hasName(input))
       player().name = input;
     editing = false;
     save();
+  }
+
+  function recordScore(): Void {
+    var entry = player();
+    ranking.push({name: hasName(input) ? input : entry.name, points: total(entry)});
+    haxe.ds.ArraySort.sort(ranking, (a, b) -> Reflect.compare(b.points, a.points));
+    if (ranking.length > 10)
+      ranking.resize(10);
+    save();
+    go("start");
   }
 
   function act(action: String): Void {
@@ -286,12 +320,14 @@ class MenuModel {
     switch (action) {
       case "play":
         if (canPlay())
-          launch(entry);
+          launch(entry, skipLaugh);
       case "novice", "expert":
         if (entry.nextLevel == 1) {
           entry.mode = action == "expert" ? "uzman" : "caylak";
           save();
         }
+      case "laugh":
+        skipLaugh = !skipLaugh;
       case "restart", "erase":
         var reset = profile(selected, action == "restart" ? entry.mode : "caylak");
         entry.name = action == "restart" ? entry.name : reset.name;
@@ -299,11 +335,14 @@ class MenuModel {
         entry.nextLevel = reset.nextLevel;
         entry.lives = reset.lives;
         entry.scores = reset.scores;
+        skipLaugh = false;
         save();
       case "intro":
         replayIntro();
       case "quit":
         quit();
+      case "record":
+        recordScore();
       case "back":
         go("main");
       case "help":
@@ -336,7 +375,7 @@ class MenuModel {
   }
 
   public function textInput(text: String): Void {
-    if (!editing)
+    if (!acceptsText())
       return;
     var next = input + text;
     var length = Utf8Util.len(Bytes.ofString(next));
@@ -345,14 +384,20 @@ class MenuModel {
   }
 
   public function keyUp(key: String): Void {
-    if (editing) {
+    if (acceptsText()) {
       switch (key) {
         case "backspace":
           input = Utf8Util.backspaceSlice(input);
         case "return":
-          commitName();
+          if (screen == "name")
+            recordScore();
+          else
+            commitName();
         case "escape":
-          editing = false;
+          if (screen == "name")
+            go("start");
+          else
+            editing = false;
         default:
       }
     } else if (key == "return" && screen == "main")
@@ -361,7 +406,7 @@ class MenuModel {
       act("play");
     else if (key == "escape" && screen == "main")
       quit();
-    else if (key == "escape" && screen != "result" && screen != "gameOver")
+    else if (key == "escape" && screen != "result" && screen != "gameOver" && screen != "news")
       go("main");
   }
 
@@ -383,8 +428,19 @@ class MenuModel {
 
   public function update(dt: Float): Void {
     elapsed += dt;
-    if (elapsed >= 3 && (screen == "result" || screen == "gameOver"))
+    if (elapsed < 3)
+      return;
+    if (screen == "result") {
+      var last = ranking.length >= 10 ? ranking[9] : null;
+      if (result.number == Courses.count && total(player()) > (last != null ? last.points : 0)) {
+        go("name");
+        input = player().name;
+      } else {
+        go(result.number == 3 ? "news" : "start");
+      }
+    } else if (screen == "gameOver" || screen == "news") {
       go("start");
+    }
   }
 
   public function showMain(): Void

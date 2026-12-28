@@ -65,7 +65,7 @@ class Main extends Sprite {
     });
     #if html5
     stage.addEventListener(KeyboardEvent.KEY_DOWN, event -> {
-      if ((!menu.editing
+      if ((!menu.acceptsText()
         && (event.keyCode == Keyboard.UP || event.keyCode == Keyboard.LEFT || event.keyCode == Keyboard.DOWN || event.keyCode == Keyboard.SPACE))
         || event.keyCode == Keyboard.F3)
         event.preventDefault();
@@ -88,10 +88,10 @@ class Main extends Sprite {
     canvas.y = (stage.stageHeight - 600 * scale) / 2;
   }
 
-  function startLevel(player: Player): Void {
+  function startLevel(player: Player, skipLaugh: Bool): Void {
     cutscene.stop();
     audio.prepareLevel(player.nextLevel);
-    level = new Level(player.nextLevel, player.mode, player.name, playEvent, () -> cutscene.isPlaying, {lives: player.lives});
+    level = new Level(player.nextLevel, player.mode, player.name, playEvent, () -> cutscene.isPlaying, {lives: player.lives, skipLaugh: skipLaugh});
     Mouse.hide();
   }
 
@@ -154,6 +154,7 @@ class Main extends Sprite {
           nextIntro();
       } else if (level == null) {
         menu.update(dt);
+        syncTextInput();
         menu.hover = menu.hit((stage.mouseX - canvas.x) / canvas.scaleX, (stage.mouseY - canvas.y) / canvas.scaleY);
       } else if (!confirmExit) {
         level.update(dt);
@@ -207,7 +208,7 @@ class Main extends Sprite {
   }
 
   function syncTextInput(): Void {
-    var editing = level == null && menu.editing;
+    var editing = level == null && introIndex < 0 && menu.acceptsText();
     if (stage.window.textInputEnabled != editing)
       stage.window.textInputEnabled = editing;
   }

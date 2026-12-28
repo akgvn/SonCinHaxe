@@ -1,6 +1,5 @@
 package view;
 
-import game.Courses;
 import game.MenuModel;
 
 class MenuView extends ScoreView {
@@ -60,7 +59,7 @@ class MenuView extends ScoreView {
         for (i in 0...MenuModel.levelRows.length) {
           var number = i + 1;
           var y = MenuModel.levelRows[i];
-          art(21 + number, 588, y, number == player.nextLevel && number <= Courses.count ? 1 : 0.4);
+          art(21 + number, 588, y, number == player.nextLevel ? 1 : 0.4);
           if (player.scores.exists(number))
             text(Std.string(player.scores.get(number)), 591, y + 13, 141, 22, CENTER);
         }
@@ -75,9 +74,9 @@ class MenuView extends ScoreView {
         if (player.mode == "uzman")
           for (i in 0...player.lives)
             art(140, 698 - i * 60, 16);
+        if (menu.canSkipLaugh())
+          art(menu.skipLaugh ? 192 : 191, 652, MenuModel.levelRows[player.nextLevel - 1]);
         art(331, 746, 107);
-        if (player.nextLevel > Courses.count && player.nextLevel < 8)
-          text("Adalar tamamlandı", 18, 343, 220, 18);
         if (hover == "help")
           art(343, 15, 138);
       case "rules":
@@ -107,8 +106,18 @@ class MenuView extends ScoreView {
           else
             art(302, 476, 259);
         }
+      case "name":
+        art(46, 0, 0);
+        text(Std.string(MenuModel.total(player)), 396, 165, 324, 22, CENTER);
+        text(menu.input + "_", 397, 246, 320);
+        art(hover != null ? 235 : 234, 42, 521);
       case "gameOver":
         art(89, 0, 0);
+      case "news":
+        art(241, 0, 0);
+        art(245, 0, 21);
+        art(244, 401, 268);
+        art(246, 225, 14);
     }
     end();
   }
