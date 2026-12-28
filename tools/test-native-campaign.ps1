@@ -12,7 +12,7 @@ if (!(Test-Path -LiteralPath (Join-Path (Split-Path -Parent $PSScriptRoot) 'sour
 $target = if ($Backend -eq 'Hxcpp') { 'windows' } else { 'hl' }
 Push-Location $project
 try {
-    haxelib run lime build $target -64 -debug -Dnative_campaign_smoke
+    haxelib run lime build $target -64 -debug -Dcampaign_smoke
     if ($LASTEXITCODE -ne 0) { throw "$Backend campaign test build failed ($LASTEXITCODE)" }
 } finally {
     Pop-Location
@@ -39,6 +39,6 @@ if (!$process.WaitForExit(450000)) {
     throw "$Backend campaign did not exit in time. Logs: $run"
 }
 Get-Content -LiteralPath $stdout, $stderr
-if ($process.ExitCode -ne 0 -or !(Select-String -LiteralPath $stdout -SimpleMatch 'PASS: native campaign' -Quiet)) {
+if ($process.ExitCode -ne 0 -or !(Select-String -LiteralPath $stdout -SimpleMatch 'PASS: campaign smoke test' -Quiet)) {
     throw "$Backend campaign test failed ($($process.ExitCode)). Logs: $run"
 }

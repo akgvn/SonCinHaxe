@@ -43,13 +43,15 @@ npx --yes http-server@14.1.1 haxe/export/html5/bin -a 127.0.0.1 -p 8085
 
 Open `http://127.0.0.1:8085/`. The bundled Atkinson Hyperlegible font is licensed under the [SIL Open Font License](tools/fonts/OFL.txt).
 
-### Native campaign test
+### Campaign test driver
 
-After running asset preparation, run:
+After running asset preparation, run one of the native targets:
 
 ```powershell
 .\tools\test-native-campaign.ps1
 .\tools\test-native-campaign.ps1 -Backend Hxcpp
 ```
 
-The test opens a separate Windows game window and drives the full campaign through OpenFL key-release events. It checks intro and victory playback, a fall with exit-prompt pause/resume, the Surlar news screen, and a saved top-ten entry. Cutscenes run at 4× speed with the real decoder; allow several minutes for the full run. The test builds, logs, and isolated saves are under `haxe/export/native-campaign-smoke/`.
+For HTML5, run `.\tools\test-html5-campaign.ps1`, open `http://127.0.0.1:8087/`, then press **Enter** or click **Başlat**. The initial gesture lets the browser play media; the driver takes over from there. Keep the test tab visible so the browser doesn't throttle it. The page shows the result in `#campaign-smoke-status` (`data-result="pass"` or `"fail"`). Press Ctrl+C in the terminal to stop the test server.
+
+The same driver plays the full campaign through OpenFL key-release events. It checks the intro and victory clips, a fall with exit-prompt pause/resume, the Surlar news screen, and a saved top-ten entry. Cutscenes run at 4× speed with the real decoder; allow several minutes for the full run. Native logs and isolated saves are under `haxe/export/native-campaign-smoke/`. The browser build is under `haxe/export/html5-campaign-smoke/` and uses a fresh local storage namespace for each run.

@@ -3,9 +3,10 @@ package host;
 import game.MenuModel.Store;
 
 class FileStore {
-  public static function create(?nativeDirectory: String): Store {
+  // Override the save directory on native or the localStorage namespace on HTML5.
+  public static function create(?location: String): Store {
     #if sys
-    var root = nativeDirectory ?? haxe.io.Path.join([lime.system.System.applicationStorageDirectory, "soncin-haxe"]);
+    var root = location ?? haxe.io.Path.join([lime.system.System.applicationStorageDirectory, "soncin-haxe"]);
     return {
       read: name -> {
         try {
@@ -24,17 +25,18 @@ class FileStore {
       }
     };
     #elseif html5
+    var prefix = (location ?? "soncin-haxe") + ":";
     return {
       read: name -> {
         try {
-          return js.Browser.window.localStorage.getItem("soncin-haxe:" + name);
+          return js.Browser.window.localStorage.getItem(prefix + name);
         } catch (_:Dynamic) {
           return null;
         }
       },
       write: (name, data) -> {
         try {
-          js.Browser.window.localStorage.setItem("soncin-haxe:" + name, data);
+          js.Browser.window.localStorage.setItem(prefix + name, data);
         } catch (error:Dynamic) {
           trace('Could not save player profiles: $error');
         }
