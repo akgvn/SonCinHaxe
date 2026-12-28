@@ -39,3 +39,13 @@ npx --yes http-server@14.1.1 haxe/export/html5/bin -a 127.0.0.1 -p 8085
 ```
 
 Open `http://127.0.0.1:8085/`. The bundled Atkinson Hyperlegible font is licensed under the [SIL Open Font License](tools/fonts/OFL.txt).
+
+### Native campaign test
+
+After running asset preparation, run:
+
+```powershell
+.\tools\test-native-campaign.ps1
+```
+
+The test opens a separate Windows HashLink window and drives the full campaign through OpenFL key-release events. It checks intro and victory playback, a fall with exit-prompt pause/resume, the Surlar news screen, and a saved top-ten entry. Cutscenes run at 4× speed with the real decoder. The test build, logs, and isolated save are under `haxe/export/native-campaign-smoke/`.

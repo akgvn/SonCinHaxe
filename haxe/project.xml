@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project>
     <app title="Son Cin" file="SonCin" main="Main" package="com.soncin.haxe" path="export" />
+    <app title="Son Cin — Campaign Test" file="SonCinCampaignSmoke" main="NativeCampaignSmoke"
+        package="com.soncin.campaignsmoke" path="export/native-campaign-smoke" if="native_campaign_smoke" />
     <window width="800" height="600" fps="60" hardware="true" vsync="true" resizable="true" background="#000000" />
     <source path="src" />
+    <source path="tests/native" if="native_campaign_smoke" />
     <haxelib name="lime" version="8.4.0" />
     <haxelib name="openfl" version="9.6.0" />
     <assets path="assets/casts" include="*.png" />
