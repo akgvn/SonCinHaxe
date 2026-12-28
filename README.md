@@ -5,6 +5,7 @@ Play all seven districts: Adalar, Sarayburnu, Surlar, Galata, Çamlıca, Levent,
 ## Play
 
 - **Windows x64:** Extract `dist/SonCin-Windows-x64.zip` and double-click `SonCin.exe` in the extracted folder. Keep the entire folder together. If you launch from PowerShell or create a shortcut, set the working directory to the folder containing `SonCin.exe` and `hlboot.dat`.
+- **Windows x64 (hxcpp):** Extract `dist/SonCin-Windows-x64-hxcpp.zip` and run `SonCin.exe` from that folder. This build uses the native C++ target.
 - **Browser:** Serve the contents of `dist/SonCin-HTML5.zip` over HTTP, open `index.html` through that server, and click **Başlat**.
 - Click or press **Esc** or **Enter** to skip the intro. Choose **Jenerik** in the main menu to replay it.
 - Select **Başlat**, then **Oyna** (or press Enter twice from the main menu).
@@ -26,6 +27,8 @@ npm ci --prefix tools/matte-baker
 .\tools\package-haxe.ps1
 ```
 
+The default packaging command produces the HashLink and HTML5 builds. For the separate hxcpp package, install hxcpp and Visual Studio's **Desktop development with C++** workload, then run `.\tools\package-haxe.ps1 -Target WindowsHxcpp`.
+
 Asset preparation reads the checked-in Director exports and original audio from `source-assets/`. See [asset provenance](ASSET-PROVENANCE.md) for their origin. `-SourceDir` can point to an alternate directory with the same layout. The script bakes sprite transparency and converts original music to Ogg Vorbis for native and MP3 for HTML5. It only writes to `haxe/assets/`.
 
 The build copies eleven pre-encoded cutscenes from `source-assets/video/` to `assets/video/` as loose MP4s, so the browser loads each clip when it starts.
@@ -46,6 +49,7 @@ After running asset preparation, run:
 
 ```powershell
 .\tools\test-native-campaign.ps1
+.\tools\test-native-campaign.ps1 -Backend Hxcpp
 ```
 
-The test opens a separate Windows HashLink window and drives the full campaign through OpenFL key-release events. It checks intro and victory playback, a fall with exit-prompt pause/resume, the Surlar news screen, and a saved top-ten entry. Cutscenes run at 4× speed with the real decoder. The test build, logs, and isolated save are under `haxe/export/native-campaign-smoke/`.
+The test opens a separate Windows game window and drives the full campaign through OpenFL key-release events. It checks intro and victory playback, a fall with exit-prompt pause/resume, the Surlar news screen, and a saved top-ten entry. Cutscenes run at 4× speed with the real decoder; allow several minutes for the full run. The test builds, logs, and isolated saves are under `haxe/export/native-campaign-smoke/`.

@@ -19,7 +19,7 @@ class NativeCampaignSmoke extends Sprite {
 
   final store: Store;
   final app: Main;
-  final deadline = haxe.Timer.stamp() + 240;
+  final deadline = haxe.Timer.stamp() + 420;
   final finishedClips: Array<String> = [];
   var observedSource: Null<VideoSource>;
   var clipName = "";

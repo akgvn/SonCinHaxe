@@ -1,3 +1,5 @@
+param([ValidateSet('HashLink', 'Hxcpp')][string]$Backend = 'HashLink')
+
 $ErrorActionPreference = 'Stop'
 $project = Join-Path (Split-Path -Parent $PSScriptRoot) 'haxe'
 if (!(Test-Path -LiteralPath (Join-Path $project 'assets/casts/lev7/161.png'))) {
@@ -7,17 +9,18 @@ if (!(Test-Path -LiteralPath (Join-Path (Split-Path -Parent $PSScriptRoot) 'sour
     throw 'Restore the campaign videos from source-assets/video first.'
 }
 
+$target = if ($Backend -eq 'Hxcpp') { 'windows' } else { 'hl' }
 Push-Location $project
 try {
-    haxelib run lime build hl -debug -Dnative_campaign_smoke
-    if ($LASTEXITCODE -ne 0) { throw "Native campaign test build failed ($LASTEXITCODE)" }
+    haxelib run lime build $target -64 -debug -Dnative_campaign_smoke
+    if ($LASTEXITCODE -ne 0) { throw "$Backend campaign test build failed ($LASTEXITCODE)" }
 } finally {
     Pop-Location
 }
 
 $output = Join-Path $project 'export/native-campaign-smoke'
-$bin = Join-Path $output 'hl/bin'
-$run = Join-Path $output ("runs/" + [guid]::NewGuid())
+$bin = Join-Path $output "$target/bin"
+$run = Join-Path $output ("runs/$target-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Force -Path $run | Out-Null
 $stdout = Join-Path $run 'stdout.txt'
 $stderr = Join-Path $run 'stderr.txt'
@@ -30,12 +33,12 @@ try {
     $env:SONCIN_SMOKE_SAVE_DIR = $originalSaveDir
 }
 
-Write-Host "Running the native campaign. Logs: $run"
-if (!$process.WaitForExit(270000)) {
+Write-Host "Running the $Backend campaign. Logs: $run"
+if (!$process.WaitForExit(450000)) {
     $process.Kill()
-    throw "Native campaign did not exit in time. Logs: $run"
+    throw "$Backend campaign did not exit in time. Logs: $run"
 }
 Get-Content -LiteralPath $stdout, $stderr
 if ($process.ExitCode -ne 0 -or !(Select-String -LiteralPath $stdout -SimpleMatch 'PASS: native campaign' -Quiet)) {
-    throw "Native campaign test failed ($($process.ExitCode)). Logs: $run"
+    throw "$Backend campaign test failed ($($process.ExitCode)). Logs: $run"
 }

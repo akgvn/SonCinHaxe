@@ -1,4 +1,4 @@
-param([ValidateSet('Windows', 'HTML5', 'Both')][string]$Target = 'Both')
+param([ValidateSet('Windows', 'WindowsHxcpp', 'HTML5', 'Both')][string]$Target = 'Both')
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -21,15 +21,25 @@ function Confirm-Cutscenes([string]$Bin) {
 
 Push-Location (Join-Path $root 'haxe')
 try {
-    if ($Target -in 'Windows', 'Both') {
-        haxelib run lime build hl -release
-        if ($LASTEXITCODE -ne 0) { throw 'HashLink build failed' }
-        $bin = Join-Path $PWD 'export/hl/bin'
-        foreach ($required in 'SonCin.exe', 'hlboot.dat', 'lime.hdll') {
+    if ($Target -in 'Windows', 'WindowsHxcpp', 'Both') {
+        if ($Target -eq 'WindowsHxcpp') {
+            $limeTarget = 'windows'
+            $archive = 'SonCin-Windows-x64-hxcpp.zip'
+            $requiredFiles = 'SonCin.exe', 'lime.ndll'
+        } else {
+            $limeTarget = 'hl'
+            $archive = 'SonCin-Windows-x64.zip'
+            $requiredFiles = 'SonCin.exe', 'hlboot.dat', 'lime.hdll'
+        }
+
+        haxelib run lime build $limeTarget -64 -release
+        if ($LASTEXITCODE -ne 0) { throw "Windows build for $limeTarget failed ($LASTEXITCODE)" }
+        $bin = Join-Path $PWD "export/$limeTarget/bin"
+        foreach ($required in $requiredFiles) {
             if (!(Test-Path -LiteralPath (Join-Path $bin $required))) { throw "Missing $required in $bin" }
         }
         Confirm-Cutscenes $bin
-        Compress-Archive -Path (Join-Path $bin '*') -DestinationPath (Join-Path $dist 'SonCin-Windows-x64.zip') -Force
+        Compress-Archive -Path (Join-Path $bin '*') -DestinationPath (Join-Path $dist $archive) -Force
     }
     if ($Target -in 'HTML5', 'Both') {
         haxelib run lime build html5 -release
