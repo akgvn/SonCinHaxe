@@ -47,4 +47,14 @@ For a Windows C++ build, install hxcpp (`haxelib install hxcpp`) and Visual Stud
 
 Install utest with `haxelib install utest 1.13.2`, then run `.\tools\test-haxe.ps1`. The tests cover gameplay and profile rules and compare all seven district layouts with the original Lingo exports. In-game, **F3** shows the Director Score frame, cel, post, and input state for side-by-side comparison with the original.
 
-The [campaign smoke test](haxe/tests/integration/CampaignSmoke.hx) plays through the campaign with real cutscenes and isolated saves. After preparing assets, run `.\tools\test-native-campaign.ps1` for HashLink or add `-Backend Hxcpp`. For HTML5, install Node.js with npm to run the test server, then run `.\tools\test-html5-campaign.ps1`, open `http://127.0.0.1:8087/`, and press **Enter** or click **Başlat** once to enable playback. Keep the tab visible until the page reports `pass` or `fail`.
+The [campaign smoke test](haxe/tests/integration/CampaignSmoke.hx) plays through the campaign with real cutscenes and isolated saves. After preparing assets, run `.\tools\test-native-campaign.ps1` for HashLink or add `-Backend Hxcpp`.
+
+For HTML5, install the Haxe libraries used by Lime's local server:
+
+```powershell
+haxelib install hxp 1.3.2
+haxelib install crossbyte 1.2.0
+.\tools\test-html5-campaign.ps1
+```
+
+Open `http://127.0.0.1:8087/` and press **Enter** or click **Başlat** once to enable playback. Keep the tab visible until the page reports `pass` or `fail`. Use `-Port` to select a different port, and press Ctrl+C in the terminal to stop the server.
