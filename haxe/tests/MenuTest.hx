@@ -1,5 +1,6 @@
 import game.MenuModel;
 import game.Difficulty;
+import game.MenuScreen;
 import utest.Assert;
 
 class MenuTest extends utest.Test {
@@ -14,7 +15,7 @@ class MenuTest extends utest.Test {
     menu.mouseUp(580, 255, 0);
     Assert.equals(1, intros);
     menu.mouseUp(600, 110, 1);
-    Assert.equals("players", menu.screen);
+    Assert.equals(MenuScreen.Players, menu.screen);
     menu.mouseUp(400, 100, 2);
     menu.mouseUp(400, 100, 2.2);
     Assert.equals(2, menu.selected);
@@ -35,15 +36,15 @@ class MenuTest extends utest.Test {
       canlar: 2,
       flawlessBonus: 3000
     });
-    Assert.equals("result", menu.screen);
+    Assert.equals(MenuScreen.Result, menu.screen);
     menu.update(2.99);
-    Assert.equals("result", menu.screen);
+    Assert.equals(MenuScreen.Result, menu.screen);
     menu.update(0.02);
-    Assert.equals("start", menu.screen);
+    Assert.equals(MenuScreen.Start, menu.screen);
     Assert.isTrue(menu.canPlay());
     menu.keyUp(Enter);
     Assert.equals(2, launches);
-    Assert.stringContains("Çınar%25", saved);
+    Assert.stringContains("Çınar%25\tuzman\t2\t2\t0\t", saved);
     menu = new MenuModel(store, (_, _) -> launches++, () -> {}, () -> {});
     Assert.equals(2, menu.selected);
     Assert.equals("Çınar%", menu.player().name);
@@ -64,7 +65,7 @@ class MenuTest extends utest.Test {
       flawlessBonus: 0
     });
     menu.update(3);
-    Assert.equals("start", menu.screen);
+    Assert.equals(MenuScreen.Start, menu.screen);
     Assert.isFalse(menu.canPlay());
   }
 
@@ -96,7 +97,7 @@ class MenuTest extends utest.Test {
       flawlessBonus: 0
     });
     menu.update(3);
-    Assert.equals("start", menu.screen);
+    Assert.equals(MenuScreen.Start, menu.screen);
     menu.keyUp(Enter);
     Assert.equals(3, launched);
     menu.complete({
@@ -107,12 +108,12 @@ class MenuTest extends utest.Test {
       flawlessBonus: 0
     });
     menu.update(3);
-    Assert.equals("news", menu.screen);
+    Assert.equals(MenuScreen.News, menu.screen);
     Assert.equals(249, menu.scoreFrame());
     menu.keyUp(Escape);
-    Assert.equals("news", menu.screen);
+    Assert.equals(MenuScreen.News, menu.screen);
     menu.update(3);
-    Assert.equals("start", menu.screen);
+    Assert.equals(MenuScreen.Start, menu.screen);
     Assert.isTrue(menu.canSkipLaugh());
     menu.mouseUp(680, 326, 2);
     Assert.isTrue(menu.skipLaugh);
@@ -139,14 +140,14 @@ class MenuTest extends utest.Test {
       flawlessBonus: 3000
     });
     menu.update(3);
-    Assert.equals("name", menu.screen);
+    Assert.equals(MenuScreen.ScoreName, menu.screen);
     Assert.isTrue(menu.acceptsText());
     Assert.equals("Çınar", menu.input);
     menu.textInput(" Ş");
     menu.textInput("X");
     menu.keyUp(Backspace);
     menu.mouseUp(50, 530, 3);
-    Assert.equals("start", menu.screen);
+    Assert.equals(MenuScreen.Start, menu.screen);
     Assert.isFalse(menu.canPlay());
     Assert.equals(10, menu.ranking.length);
     Assert.equals("Çınar Ş", menu.ranking[0].name);
@@ -170,7 +171,7 @@ class MenuTest extends utest.Test {
       flawlessBonus: 0
     });
     menu.update(3);
-    Assert.equals("start", menu.screen);
+    Assert.equals(MenuScreen.Start, menu.screen);
     Assert.isFalse(menu.canPlay());
     Assert.equals(10, menu.ranking.length);
   }

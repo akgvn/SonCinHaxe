@@ -20,22 +20,19 @@ typedef ScoreEntry = {name: String, points: Int}
 typedef LevelResultData = {number: Int, bonus: Int, canlar: Int, result: LevelOutcome, flawlessBonus: Int}
 
 class MenuButton {
-  public final action: String;
+  public final action: MenuAction;
   public final x: Int;
   public final y: Int;
 
   final w: Int;
   final h: Int;
 
-  public final index: Int;
-
-  public function new(action: String, x: Int, y: Int, w: Int, h: Int, index: Int = 0) {
+  public function new(action: MenuAction, x: Int, y: Int, w: Int, h: Int) {
     this.action = action;
     this.x = x;
     this.y = y;
     this.w = w;
     this.h = h;
-    this.index = index;
   }
 
   public function contains(x: Float, y: Float): Bool
@@ -45,56 +42,38 @@ class MenuButton {
 class MenuModel {
   static inline var savePath = "menu-players.tsv";
   public static final mainButtons = [
-    new MenuButton("start", 598, 29, 130, 55),
-    new MenuButton("players", 584, 106, 148, 54),
-    new MenuButton("credits", 601, 173, 128, 57),
-    new MenuButton("intro", 570, 235, 159, 64),
-    new MenuButton("quit", 613, 306, 118, 55),
-    new MenuButton("scores", 17, 501, 150, 94),
-    new MenuButton("rules", 744, 410, 50, 50),
-    new MenuButton("surprise", 744, 477, 50, 50),
-    new MenuButton("help", 743, 542, 50, 50)
-  ];
-  static final mainFrames = [
-    "start" => 34,
-    "players" => 39,
-    "credits" => 44,
-    "intro" => 49,
-    "quit" => 54,
-    "scores" => 59
+    new MenuButton(Open(Start), 598, 29, 130, 55),
+    new MenuButton(Open(Players), 584, 106, 148, 54),
+    new MenuButton(Open(Credits), 601, 173, 128, 57),
+    new MenuButton(ReplayIntro, 570, 235, 159, 64),
+    new MenuButton(Quit, 613, 306, 118, 55),
+    new MenuButton(Open(Scores), 17, 501, 150, 94),
+    new MenuButton(Open(Rules), 744, 410, 50, 50),
+    new MenuButton(Open(Surprise), 744, 477, 50, 50),
+    new MenuButton(Help, 743, 542, 50, 50)
   ];
   public static final levelRows = [102, 168, 236, 305, 373, 441, 510];
-  static final continueButton = new MenuButton("back", 70, 38, 95, 55);
-  static final eraseButton = new MenuButton("erase", 70, 115, 95, 55);
-  static final profileHelp = new MenuButton("help", 737, 542, 50, 50);
-  static final profileRows = [for (i in 1...7) new MenuButton("profile", 383, 49 + (i - 1) * 47, 331, 45, i)];
-  static final startButtons = [
-    new MenuButton("play", 6, 376, 93, 53), new MenuButton("back", 103, 376, 93, 53),
-    new MenuButton("restart", 21, 433, 157, 48), new MenuButton("novice", 288, 73, 90, 85),
-    new MenuButton("expert", 391, 73, 88, 85), new MenuButton("help", 746, 107, 50, 50)
+  static final continueButton = new MenuButton(Back, 70, 38, 95, 55);
+  static final eraseButton = new MenuButton(Erase, 70, 115, 95, 55);
+  static final profileHelp = new MenuButton(Help, 737, 542, 50, 50);
+  static final profileRows = [
+    for (i in 1...7)
+      new MenuButton(SelectProfile(i), 383, 49 + (i - 1) * 47, 331, 45)
   ];
-  static final backButtons = [
-    "rules" => new MenuButton("back", 683, 11, 93, 53),
-    "scores" => new MenuButton("back", 20, 442, 93, 53),
-    "credits" => new MenuButton("back", 674, 542, 93, 53),
-    "name" => new MenuButton("record", 42, 521, 95, 55)
+  static final startButtons = [
+    new MenuButton(Play, 6, 376, 93, 53), new MenuButton(Back, 103, 376, 93, 53),
+    new MenuButton(Restart, 21, 433, 157, 48), new MenuButton(ChangeDifficulty(Novice), 288, 73, 90, 85),
+    new MenuButton(ChangeDifficulty(Expert), 391, 73, 88, 85), new MenuButton(Help, 746, 107, 50, 50)
+  ];
+  static final backButtons: Map<MenuScreen, MenuButton> = [
+    Rules => new MenuButton(Back, 683, 11, 93, 53),
+    Scores => new MenuButton(Back, 20, 442, 93, 53),
+    Credits => new MenuButton(Back, 674, 542, 93, 53),
+    ScoreName => new MenuButton(Record, 42, 521, 95, 55)
   ];
   static final laughButtons = [
     for (number in 4...Courses.count + 1)
-      number => new MenuButton("laugh", 652, levelRows[number - 1], 142, 59)
-  ];
-  static final frames = [
-    "main" => 34,
-    "surprise" => 34,
-    "credits" => 94,
-    "rules" => 104,
-    "players" => 119,
-    "start" => 184,
-    "scores" => 194,
-    "result" => 214,
-    "name" => 229,
-    "news" => 249,
-    "gameOver" => 267
+      number => new MenuButton(ToggleLaugh, 652, levelRows[number - 1], 142, 59)
   ];
 
   final store: Store;
@@ -105,7 +84,7 @@ class MenuModel {
   public final players: OneBasedArray<Player> = new OneBasedArray();
   public final ranking: Array<ScoreEntry> = [];
   public var selected(default, null) = 1;
-  public var screen(default, null) = "main";
+  public var screen(default, null): MenuScreen = MainMenu;
   public var elapsed(default, null) = 0.0;
   public var hover: Null<MenuButton>;
   public var editing(default, null) = false;
@@ -223,30 +202,45 @@ class MenuModel {
   public function player(): Player
     return players.get(selected);
 
-  function go(screen: String): Void {
+  function go(screen: MenuScreen): Void {
     this.screen = screen;
     elapsed = 0;
     hover = null;
     lastClick = null;
     editing = false;
-    if (screen == "start")
+    if (screen == Start)
       skipLaugh = false;
   }
 
   public function scoreFrame(): Int {
-    if (hover != null) {
-      if (screen == "main" && mainFrames.exists(hover.action))
-        return mainFrames.get(hover.action);
-      if (screen == "players") {
-        if (hover == continueButton)
-          return 124;
-        if (hover == eraseButton)
-          return 129;
-        if (hover.index > 0)
-          return 129 + 5 * hover.index;
-      }
-    }
-    return frames.get(screen);
+    var action = hover != null ? hover.action : null;
+    return switch (screen) {
+      case MainMenu:
+        switch (action) {
+          case Open(Players): 39;
+          case Open(Credits): 44;
+          case ReplayIntro: 49;
+          case Quit: 54;
+          case Open(Scores): 59;
+          default: 34;
+        }
+      case Surprise: 34;
+      case Credits: 94;
+      case Rules: 104;
+      case Players:
+        switch (action) {
+          case Back: 124;
+          case Erase: 129;
+          case SelectProfile(index): 129 + 5 * index;
+          default: 119;
+        }
+      case Start: 184;
+      case Scores: 194;
+      case Result: 214;
+      case ScoreName: 229;
+      case News: 249;
+      case GameOver: 267;
+    };
   }
 
   public function canPlay(): Bool {
@@ -258,25 +252,28 @@ class MenuModel {
     return laughButtons.exists(player().nextLevel);
 
   public function acceptsText(): Bool
-    return editing || screen == "name";
+    return editing || screen == ScoreName;
 
   public function hit(x: Float, y: Float): Null<MenuButton> {
-    if (screen == "main" || screen == "start") {
+    if (screen == MainMenu || screen == Start) {
       var entry = player();
-      for (button in (screen == "main" ? mainButtons : startButtons)) {
-        var action = button.action;
-        if (button.contains(x, y)
-          && (action != "play" || canPlay())
-          && (action != "expert" || entry.nextLevel == 1 || entry.mode == Expert)
-          && (action != "novice" || entry.nextLevel == 1 || entry.mode == Novice))
+      for (button in (screen == MainMenu ? mainButtons : startButtons)) {
+        if (!button.contains(x, y))
+          continue;
+        var enabled = switch (button.action) {
+          case Play: canPlay();
+          case ChangeDifficulty(mode): entry.nextLevel == 1 || entry.mode == mode;
+          default: true;
+        };
+        if (enabled)
           return button;
       }
-      if (screen == "start") {
+      if (screen == Start) {
         var laugh = laughButtons.get(entry.nextLevel);
         if (laugh != null && laugh.contains(x, y))
           return laugh;
       }
-    } else if (screen == "players") {
+    } else if (screen == Players) {
       if (continueButton.contains(x, y))
         return continueButton;
       if (eraseButton.contains(x, y))
@@ -313,65 +310,66 @@ class MenuModel {
     if (ranking.length > 10)
       ranking.resize(10);
     save();
-    go("start");
+    go(Start);
   }
 
-  function act(action: String): Void {
+  function act(action: MenuAction): Void {
     var entry = player();
     switch (action) {
-      case "play":
+      case Play:
         if (canPlay())
           launch(entry, skipLaugh);
-      case "novice", "expert":
+      case ChangeDifficulty(mode):
         if (entry.nextLevel == 1) {
-          entry.mode = action == "expert" ? Expert : Novice;
+          entry.mode = mode;
           save();
         }
-      case "laugh":
+      case ToggleLaugh:
         skipLaugh = !skipLaugh;
-      case "restart", "erase":
-        var reset = profile(selected, action == "restart" ? entry.mode : Novice);
-        entry.name = action == "restart" ? entry.name : reset.name;
+      case Restart, Erase:
+        var reset = profile(selected, action == Restart ? entry.mode : Novice);
+        entry.name = action == Restart ? entry.name : reset.name;
         entry.mode = reset.mode;
         entry.nextLevel = reset.nextLevel;
         entry.lives = reset.lives;
         entry.scores = reset.scores;
         skipLaugh = false;
         save();
-      case "intro":
+      case ReplayIntro:
         replayIntro();
-      case "quit":
+      case Quit:
         quit();
-      case "record":
+      case Record:
         recordScore();
-      case "back":
-        go("main");
-      case "help":
-      default:
-        go(action);
+      case Back:
+        go(MainMenu);
+      case Open(destination):
+        go(destination);
+      case Help, SelectProfile(_):
     }
   }
 
   public function mouseUp(x: Float, y: Float, now: Float): Void {
-    if (screen == "surprise") {
-      go("main");
+    if (screen == Surprise) {
+      go(MainMenu);
       return;
     }
     var button = hit(x, y);
-    var rename = button != null && button.index > 0 && x < 573 && lastClick != null && lastClick.index == button.index && now - lastClick.time <= 0.4;
     commitName();
     if (button == null)
       return;
-    if (button.index > 0) {
-      selected = button.index;
-      save();
-      if (rename) {
-        editing = true;
-        input = "";
-      }
-      lastClick = {index: selected, time: now};
-    } else {
-      act(button.action);
+    switch (button.action) {
+      case SelectProfile(index):
+        var rename = x < 573 && lastClick != null && lastClick.index == index && now - lastClick.time <= 0.4;
+        selected = index;
+        save();
+        if (rename) {
+          editing = true;
+          input = "";
+        }
+        lastClick = {index: index, time: now};
+      case action:
+        act(action);
     }
   }
 
@@ -390,39 +388,40 @@ class MenuModel {
         case Backspace:
           input = Utf8Util.backspaceSlice(input);
         case Enter:
-          if (screen == "name")
+          if (screen == ScoreName)
             recordScore();
           else
             commitName();
         case Escape:
-          if (screen == "name")
-            go("start");
+          if (screen == ScoreName)
+            go(Start);
           else
             editing = false;
         default:
       }
-    } else if (key == Enter && screen == "main")
-      go("start");
-    else if (key == Enter && screen == "start")
-      act("play");
-    else if (key == Escape && screen == "main")
+    } else if (key == Enter && screen == MainMenu)
+      go(Start);
+    else if (key == Enter && screen == Start)
+      act(Play);
+    else if (key == Escape && screen == MainMenu)
       quit();
-    else if (key == Escape && screen != "result" && screen != "gameOver" && screen != "news")
-      go("main");
+    else if (key == Escape && screen != Result && screen != GameOver && screen != News)
+      go(MainMenu);
   }
 
   public function complete(level: LevelResultData): Void {
     var entry = player();
     result = level;
     entry.scores.set(level.number, level.bonus);
-    if (level.result == Clear) {
-      entry.nextLevel = level.number + 1;
-      entry.lives = level.canlar;
-      go("result");
-    } else {
-      entry.nextLevel = 8;
-      entry.lives = 0;
-      go("gameOver");
+    switch (level.result) {
+      case Clear:
+        entry.nextLevel = level.number + 1;
+        entry.lives = level.canlar;
+        go(Result);
+      case GameOver:
+        entry.nextLevel = 8;
+        entry.lives = 0;
+        go(GameOver);
     }
     save();
   }
@@ -431,19 +430,19 @@ class MenuModel {
     elapsed += dt;
     if (elapsed < 3)
       return;
-    if (screen == "result") {
+    if (screen == Result) {
       var last = ranking.length >= 10 ? ranking[9] : null;
       if (result.number == Courses.count && total(player()) > (last != null ? last.points : 0)) {
-        go("name");
+        go(ScoreName);
         input = player().name;
       } else {
-        go(result.number == 3 ? "news" : "start");
+        go(result.number == 3 ? News : Start);
       }
-    } else if (screen == "gameOver" || screen == "news") {
-      go("start");
+    } else if (screen == GameOver || screen == News) {
+      go(Start);
     }
   }
 
   public function showMain(): Void
-    go("main");
+    go(MainMenu);
 }
